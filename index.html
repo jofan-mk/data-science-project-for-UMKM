@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DSC Larper Dashboard — Pipeline Anti-Kebocoran & Threshold Effect UMKM (Studi Kasus MBG)</title>
+  <meta name="description" content="Dashboard analitik dan simulator kebijakan seleksi UMKM berbasis Business Readiness Score (BRS_Strict), L1 Logistic Regression, Kalibrasi Platt, dan Firth Robustness Check." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Loncat ke konten utama</a>
+
+  <!-- STICKY HEADER -->
+  <header class="top-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <div class="brand-mark" aria-hidden="true">LR</div>
+        <div class="brand-titles">
+          <h1>Dari Noise ke Kebijakan: Pipeline Seleksi &amp; Pembinaan UMKM (MBG)</h1>
+          <div class="brand-meta">
+            <span class="meta-pill">Tim Larper</span>
+            <span class="meta-pill">Universitas Klabat</span>
+            <span class="meta-pill">Jofan Moses Kalengkongan</span>
+            <span>dsc-larper-jofan.ipynb</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="btn btn-emerald" id="btn-launch-stageshow">
+          <span>▶ Stage Show (9 Tahap)</span>
+        </button>
+        <button type="button" class="btn" id="btn-open-modelcard" aria-haspopup="dialog">
+          <span>Model Card v1.0</span>
+        </button>
+        <button type="button" class="btn btn-ghost" id="btn-toggle-theme" aria-label="Ganti tema warna">
+          <span id="theme-label">☀ Mode Terang</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- NAVIGATION WITH DUPLICATED CLIP-PATH TAB INDICATOR (RECIPES.md) -->
+  <nav class="nav-bar-wrapper" aria-label="Navigasi tampilan dashboard">
+    <div class="clip-tabs-shell" id="main-tabs-shell">
+      <ul class="tabs-list-base" role="tablist" id="tabs-base">
+        <li role="presentation">
+          <button type="button" role="tab" class="tab-btn" aria-selected="true" data-tab="overview" id="tab-btn-overview">
+            <span>Dashboard Lengkap</span>
+            <span class="tab-badge">Phase 1–7</span>
+          </button>
+        </li>
+        <li role="presentation">
+          <button type="button" role="tab" class="tab-btn" aria-selected="false" data-tab="stageshow" id="tab-btn-stageshow">
+            <span>Stage Show</span>
+            <span class="tab-badge">9 Slide</span>
+          </button>
+        </li>
+        <li role="presentation">
+          <button type="button" role="tab" class="tab-btn" aria-selected="false" data-tab="simulator" id="tab-btn-simulator">
+            <span>Simulator UMKMScorer</span>
+            <span class="tab-badge">Interaktif</span>
+          </button>
+        </li>
+        <li role="presentation">
+          <button type="button" role="tab" class="tab-btn" aria-selected="false" data-tab="audit" id="tab-btn-audit">
+            <span>Audit, Firth &amp; Hidden Gems</span>
+            <span class="tab-badge">App. A &amp; B</span>
+          </button>
+        </li>
+      </ul>
+
+      <!-- Duplicated active copy clipped via CSS clip-path transition (250ms --ease-in-out) -->
+      <ul class="tabs-active-copy" aria-hidden="true" id="tabs-overlay">
+        <li>
+          <span class="tab-btn">
+            <span>Dashboard Lengkap</span>
+            <span class="tab-badge">Phase 1–7</span>
+          </span>
+        </li>
+        <li>
+          <span class="tab-btn">
+            <span>Stage Show</span>
+            <span class="tab-badge">9 Slide</span>
+          </span>
+        </li>
+        <li>
+          <span class="tab-btn">
+            <span>Simulator UMKMScorer</span>
+            <span class="tab-badge">Interaktif</span>
+          </span>
+        </li>
+        <li>
+          <span class="tab-btn">
+            <span>Audit, Firth &amp; Hidden Gems</span>
+            <span class="tab-badge">App. A &amp; B</span>
+          </span>
+        </li>
+      </ul>
+    </div>
+
+    <div class="brand-meta">
+      <span class="status-pill pass">● Artefak: umkm_scorer_v1.joblib</span>
+      <span class="status-pill info">N = 215 • Positif = 52 (24,19%)</span>
+    </div>
+  </nav>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-container" id="main-content">
+    <!-- HERO SUMMARY -->
+    <section class="hero-banner" aria-label="Ringkasan Eksekutif Proyek">
+      <div>
+        <div class="hero-eyebrow">Studi Kasus Rantai Pasok Makan Bergizi Gratis (MBG)</div>
+        <h2 class="hero-title">
+          Kesuksesan UMKM Tidak Tumbuh Linier — Ia Melonjak Drastis Saat Menembus Ambang <span class="mono">BRS_Strict ≥ 2</span>
+        </h2>
+        <p class="hero-desc">
+          Kerangka seleksi dan pembinaan vendor UMKM yang bebas kebocoran data (<em>anti-leakage</em>) pada sampel mikro tidak seimbang (24,2% sukses). Menggabungkan indeks kesiapan bisnis ortogonal, regresi L1 terkalibrasi Platt Out-of-Fold, uji ketahanan Firth G-Computation, dan lapisan keputusan Bayesian 3 skenario.
+        </p>
+        <div class="hero-tags">
+          <span class="tag-chip emerald">✓ Threshold Effect: +46,8 pp Adjusted Risk Diff</span>
+          <span class="tag-chip primary">✓ Nested CV PR-AUC: 0,764 (ROC-AUC 0,920)</span>
+          <span class="tag-chip amber">✓ Anti-Reverse Causality: Eksklusi FRK</span>
+          <span class="tag-chip">✓ Fairness Audit: Owner_Gender = 0,0000 (L1)</span>
+        </div>
+      </div>
+
+      <div class="hero-quote-box">
+        <blockquote id="hero-quote-text">
+          “Kebijakan UMKM yang efektif bukan soal berapa banyak bantuan disalurkan, melainkan kapan — dan data ini menunjukkan momen itu adalah ketika kesiapan fundamental menembus ambang kritisnya.”
+        </blockquote>
+        <div class="hero-quote-footer">
+          <span>Temuan Sentral Tim Larper</span>
+          <button type="button" class="btn btn-primary" id="btn-hero-try-scorer">
+            Uji Skoring Vendor →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- KPI STRIP (Staggered Entrance with Non-Uniform Delays) -->
+    <section class="kpi-grid" id="kpi-strip" aria-label="Metrik Kunci Proyek"></section>
+
+    <!-- ====================================================================
+         VIEW 1: DASHBOARD LENGKAP (PHASE 1 – 7 & APPENDIX)
+         ==================================================================== -->
+    <div class="view-panel active" id="view-overview" role="tabpanel" aria-labelledby="tab-btn-overview">
+      <!-- Quick Jump Bar -->
+      <div class="phase-jump-bar" aria-label="Pintasan antar fase">
+        <a href="#sec-phase3" class="jump-pill">Phase 2 &amp; 3: BRS &amp; Threshold Effect</a>
+        <a href="#sec-phase1" class="jump-pill">Phase 1: Cleaning, VIF &amp; MI</a>
+        <a href="#sec-phase45" class="jump-pill">Phase 4 &amp; 5: Arena CV, L1 &amp; Kalibrasi</a>
+        <a href="#sec-phase6" class="jump-pill">Phase 6: Decision Layer (3 Skenario)</a>
+        <a href="#sec-phase7" class="jump-pill">Phase 7: Audit Leakage-Free &amp; Scorer</a>
+        <a href="#sec-appendix" class="jump-pill">Appendix A &amp; B: Firth &amp; Hidden Gems</a>
+      </div>
+
+      <!-- PHASE 2 & 3: THRESHOLD EFFECT (CENTRAL FINDING) -->
+      <section class="section-block" id="sec-phase3">
+        <div class="section-header">
+          <div class="section-title-group">
+            <span class="phase-tag">Phase 2 &amp; Phase 3 • Validasi Sinyal Utama</span>
+            <h3 class="section-title">Bukti Empiris “Threshold Effect” pada <span class="mono">BRS_Strict ≥ 2</span></h3>
+            <p class="section-subtitle">
+              Agregasi 3 pilar pra-intervensi (<span class="mono">Business_Plan + Initial_Capital + Internet_Usage</span>) dengan pita kepercayaan Wilson 95% CI dan uji eksak Fisher.
+            </p>
+          </div>
+          <div class="header-actions">
+            <button type="button" class="btn btn-primary" id="btn-brs-mode-raw" aria-pressed="true">
+              Distribusi Empiris (Skor 0–3)
+            </button>
+            <button type="button" class="btn" id="btn-brs-mode-firth" aria-pressed="false">
+              Firth G-Computation (BRS &lt; 2 vs ≥ 2)
+            </button>
+          </div>
+        </div>
+
+        <div class="grid-asymmetric">
+          <!-- Left: SVG Chart for Threshold Effect -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h4 class="card-title" id="brs-chart-title">Probabilitas Sukses per Skor BRS_Strict (95% Wilson CI)</h4>
+                <p class="card-subtitle" id="brs-chart-subtitle">
+                  Garis merah putus-putus menandai ambang struktural BRS_Strict ≥ 2. Arahkan kursor pada batang untuk detail Wilson CI.
+                </p>
+              </div>
+              <span class="status-pill pass">p = 1,08 × 10⁻¹⁶</span>
+            </div>
+
+            <div class="svg-chart-box" id="chart-brs-threshold"></div>
+
+            <div class="table-scroll">
+              <table class="data-table" id="table-brs-stats">
+                <thead>
+                  <tr>
+                    <th>Skor BRS_Strict</th>
+                    <th class="text-right">Populasi (n)</th>
+                    <th class="text-right">Sukses</th>
+                    <th class="text-right">Prob. Sukses</th>
+                    <th class="text-right">Wilson 95% CI</th>
+                    <th>Status Ambang</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Right: Quasi-Complete Separation & 2D Crosstab Audit -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h4 class="card-title">Diagnosis Quasi-Complete Separation &amp; Audit Interaksi 2D</h4>
+                <p class="card-subtitle">Mengapa Odds Ratio 85,31× wajib dijinakkan menjadi Adjusted Risk Difference +46,8 pp</p>
+              </div>
+            </div>
+
+            <div class="stage-highlight-box">
+              <div><strong>Uji Fisher Exact 2×2 (BRS_Strict ≥ 2 vs &lt; 2):</strong></div>
+              <div style="margin-top:6px;">
+                • Di bawah threshold (<span class="mono">BRS &lt; 2</span>): <strong>1 dari 103 UMKM sukses (0,97%)</strong><br />
+                • Menembus threshold (<span class="mono">BRS ≥ 2</span>): <strong>51 dari 112 UMKM sukses (45,54%)</strong><br />
+                • Raw Odds Ratio: <strong>85,31×</strong> (<span class="mono">p = 1,08e-16</span>) → <em>Quasi-Complete Separation</em><br />
+                • Mitigasi Regresi Firth + G-Computation: <strong>+46,8 poin persen</strong> (<span class="mono">1,5% → 48,3%</span>)
+              </div>
+            </div>
+
+            <div>
+              <h5 class="card-title" style="font-size:0.88rem; margin-bottom:6px;">
+                Phase 3.2 — Gate Kualitas Ukuran Sampel Crosstab 2D (<span class="mono">N_min = 25 ≥ 15</span>)
+              </h5>
+              <p class="card-subtitle" style="margin-bottom:8px;">
+                Audit kepadatan sampel interaksi <span class="mono">Marketing_Effort (Binned) × Internet_Usage</span> sebelum visualisasi:
+              </p>
+              <div class="table-scroll">
+                <table class="data-table" id="table-crosstab-2d">
+                  <thead>
+                    <tr>
+                      <th>Marketing_Binned</th>
+                      <th class="text-right">Internet = 0 (Offline)</th>
+                      <th class="text-right">Internet = 1 (Online)</th>
+                      <th class="text-right">Total Baris</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="stage-takeaway-box">
+              <strong>Implikasi Kebijakan MBG:</strong> Pemberian bantuan tunggal (misal hanya suntikan modal tanpa rencana bisnis atau adopsi digital) meninggalkan UMKM di zona <span class="mono">BRS = 1</span> dengan peluang berhasil hanya <strong>1,4%</strong>.
+            </div>
+          </div>
+        </div>
+
+        <!-- 3 Strategic Red Flags -->
+        <div class="grid-3" id="red-flags-grid" style="margin-top:18px;"></div>
+      </section>
+
+      <!-- PHASE 1: DATA CLEANING, DEMOGRAPHIC PERMUTATION, VIF & MUTUAL INFORMATION -->
+      <section class="section-block" id="sec-phase1">
+        <div class="section-header">
+          <div class="section-title-group">
+            <span class="phase-tag">Phase 1 • Data Hygiene &amp; Audit Sinyal</span>
+            <h3 class="section-title">Pembersihan Logical Outliers, Ortogonalitas 4 Pilar (VIF) &amp; Mutual Information</h3>
+            <p class="section-subtitle">
+              Memastikan kualitas data biologis, membongkar cardinality bias pada variabel usia, dan memvalidasi independensi pilar penyusun BRS.
+            </p>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <!-- Phase 1.1 - 1.3 -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h4 class="card-title">Phase 1.1 – 1.3: Filter Biologis &amp; Uji Sinyal Demografi</h4>
+                <p class="card-subtitle">Hard drop 35 anomali usia-pengalaman &amp; perbandingan Gini vs Permutation Importance</p>
+              </div>
+              <span class="status-pill warn">Dropped 35 / 250</span>
+            </div>
+
+            <div class="stage-highlight-box">
+              <div><strong>Aturan Konsistensi Biologis (NumExpr Query):</strong></div>
+              <div class="mono" style="margin-top:4px; color:var(--accent-primary);">
+                Age - Industry_Experience &gt;= (15 - 3 * Parent_Business_Experience)
+              </div>
+              <div style="margin-top:6px; font-size:0.78rem; color:var(--text-secondary);">
+                Batas usia mulai bekerja minimal 15 tahun (non-keluarga) atau 12 tahun (bisnis keluarga). Menyisakan <strong>215 UMKM valid</strong> dengan <strong>52 kasus sukses (24,19%)</strong>.
+              </div>
+            </div>
+
+            <div>
+              <h5 class="card-title" style="font-size:0.88rem; margin-bottom:8px;">
+                Phase 1.3 — Mengapa <span class="mono">Age</span> Di-drop? (Mitigasi Cardinality Bias)
+              </h5>
+              <div class="table-scroll">
+                <table class="data-table" id="table-demographic-signal">
+                  <thead>
+                    <tr>
+                      <th>Fitur Demografi</th>
+                      <th class="text-right">Gini Importance</th>
+                      <th class="text-right">Perm. Importance</th>
+                      <th>Keputusan (Ambang 0,01)</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div>
+              <h5 class="card-title" style="font-size:0.88rem; margin-bottom:8px;">
+                Sampel Variasi Data Bersih (<span class="mono">df_clean.sample(3, random_state=42)</span>)
+              </h5>
+              <div class="table-scroll">
+                <table class="data-table" id="table-sample-clean">
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th class="text-right">Age</th>
+                      <th class="text-right">Edu</th>
+                      <th class="text-right">Cap</th>
+                      <th class="text-right">FRK</th>
+                      <th class="text-right">Net</th>
+                      <th class="text-right">Plan</th>
+                      <th class="text-right">Mkt</th>
+                      <th class="text-right">Ind.Exp</th>
+                      <th class="text-right">Adv</th>
+                      <th class="text-right">Success</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Phase 1.4 - 1.5 -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h4 class="card-title">Phase 1.4 – 1.5: Peringkat Mutual Information &amp; Uji VIF 4 Pilar</h4>
+                <p class="card-subtitle">Daya pisah entropi non-linier (pola U-Shape) dan matriks korelasi Pearson internal</p>
+              </div>
+              <span class="status-pill info">VIF ≈ 1,00</span>
+            </div>
+
+            <div class="gpu-bar-list" id="mi-bar-list" aria-label="Grafik Peringkat Mutual Information"></div>
+
+            <div class="grid-2" style="gap:12px; margin-top:4px;">
+              <div>
+                <h5 class="card-title" style="font-size:0.85rem; margin-bottom:6px;">Variance Inflation Factor (dengan Konstanta)</h5>
+                <div class="table-scroll">
+                  <table class="data-table" id="table-vif">
+                    <thead>
+                      <tr>
+                        <th>Pilar Bisnis</th>
+                        <th class="text-right">VIF</th>
+                      </tr>
+                    </thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div>
+                <h5 class="card-title" style="font-size:0.85rem; margin-bottom:6px;">Korelasi Pearson 4 Pilar</h5>
+                <div class="table-scroll">
+                  <table class="data-table" id="table-corr-matrix">
+                    <thead></thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PHASE 4 & 5: MODELLING, L1 SPARSITY, NESTED CV & PLATT CALIBRATION -->
+      <section class="section-block" id="sec-phase45">
+        <div class="section-header">
+          <div class="section-title-group">
+            <span class="phase-tag">Phase 4 &amp; Phase 5 • Pemodelan &amp; Audit Pra-Deployment</span>
+            <h3 class="section-title">Sparsity Koefisien L1 (Lasso), Audit Nested CV &amp; Kalibrasi Probabilitas Platt</h3>
+            <p class="section-subtitle">
+              Evaluasi 25-fold Stratified CV bebas leakage, pembuktian netralitas gender (<span class="mono">Owner_Gender = 0</span>), dan koreksi inflasi probabilitas <span class="mono">class_weight='balanced'</span>.
+            </p>
+          </div>
+          <div class="header-actions">
+            <button type="button" class="btn btn-primary" id="btn-coef-config-a" aria-pressed="true">
+              Koefisien Model Utama (Konfigurasi A)
+            </button>
+            <button type="button" class="btn" id="btn-coef-config-b" aria-pressed="false">
+              Embedded L1 Fitur Mentah (Konfigurasi B)
+            </button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <!-- Left: L1 Feature Importance & Arena Tables -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h4 class="card-title" id="coef-card-title">Phase 5.1 — Bobot Pengaruh Log-Odds (Tuned L1 Logistic Regression, C=1.0)</h4>
+                <p class="card-subtitle" id="coef-card-subtitle">
+                  Penalti L1 secara otomatis menekan variabel tanpa sinyal menjadi tepat 0,0000.
+                </p>
+              </div>
+              <span class="status-pill pass">Sparsity Aktif</span>
+            </div>
+
+            <div id="l1-coef-chart" class="gpu-bar-list"></div>
+
+            <div>
+              <h5 class="card-title" style="font-size:0.88rem; margin-bottom:6px;">
+                Phase 4.1, 4.2 &amp; 5.2 — Perbandingan Arena Baseline, GridSearchCV vs Nested CV Jujur
+              </h5>
+              <div class="table-scroll">
+                <table class="data-table" id="table-model-arena">
+                  <thead>
+                    <tr>
+                      <th>Model &amp; Tahap Evaluasi</th>
+                      <th class="text-right">PR-AUC</th>
+                      <th class="text-right">Macro F1</th>
+                      <th class="text-right">ROC-AUC</th>
+                      <th>Parameter Optimal</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Platt Calibration Curve & Metrics -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h4 class="card-title">Phase 5.3 — Kurva Kalibrasi: Sebelum vs Sesudah Platt Scaling (OOF)</h4>
+                <p class="card-subtitle">
+                  Menurunkan rata-rata prediksi dari 34,4% (terinflasi balanced weight) ke 24,5% (selaras dengan base rate 24,2%).
+                </p>
+              </div>
+              <span class="status-pill pass">Brier: 0,112 → 0,102</span>
+            </div>
+
+            <div class="svg-chart-box" id="chart-calibration-curve"></div>
+
+            <div class="table-scroll">
+              <table class="data-table" id="table-calibration-metrics">
+                <thead>
+                  <tr>
+                    <th>Metrik Diagnostik Kalibrasi</th>
+                    <th class="text-right">Raw (balanced)</th>
+                    <th class="text-right">Setelah Platt (OOF)</th>
+                    <th>Interpretasi Audit</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PHASE 6: DECISION LAYER & 3 POLICY SCENARIOS -->
+      <section class="section-block" id="sec-phase6">
+        <div class="section-header">
+          <div class="section-title-group">
+            <span class="phase-tag">Phase 6 • Lapisan Keputusan Bayesian</span>
+            <h3 class="section-title">Trade-Off Precision vs Recall &amp; 3 Skenario Kebijakan Seleksi Vendor MBG</h3>
+            <p class="section-subtitle">
+              Menerjemahkan probabilitas terkalibrasi menjadi titik operasi konkret: berapa UMKM lolos, berapa yang sukses, dan berapa yang masuk antrean pembinaan.
+            </p>
+          </div>
+          <button type="button" class="btn btn-primary" id="btn-jump-to-cost-sim">
+            Buka Kalkulator Biaya FP:FN →
+          </button>
+        </div>
+
+        <!-- 3 Policy Scenario Cards -->
+        <div class="grid-3" id="policy-scenarios-grid" style="margin-bottom:18px;"></div>
+
+        <div class="grid-asymmetric">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h4 class="card-title">Kurva Trade-Off Precision vs Recall pada 18 Titik Ambang (0,05 – 0,90)</h4>
+                <p class="card-subtitle">Klik atau arahkan kursor pada titik ambang untuk melihat proyeksi kohort UMKM yang lolos.</p>
+              </div>
+              <span class="status-pill pass">Rekomendasi: Ambang 0,35 (F1 0,727)</span>
+            </div>
+            <div class="svg-chart-box" id="chart-tradeoff-overview"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h4 class="card-title">Tabel Terjemahan Kebijakan Operasional</h4>
+                <p class="card-subtitle">Perbandingan langsung ketiga rezim seleksi terhadap baseline tanpa seleksi (24,2%)</p>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table" id="table-policy-translation">
+                <thead>
+                  <tr>
+                    <th>Skenario</th>
+                    <th class="text-right">Ambang</th>
+                    <th class="text-right">UMKM Lolos</th>
+                    <th class="text-right">% Sukses</th>
+                    <th class="text-right">Lift</th>
+                    <th class="text-right">Recall Layak</th>
+                    <th class="text-right">FN (Dibina)</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+
+            <div class="stage-takeaway-box">
+              <strong>Titik Operasi Rekomendasi (Mode Seimbang, Ambang = 0,35):</strong><br />
+              Dari <strong>58 UMKM</strong> yang lolos seleksi, <strong>40 UMKM (69%)</strong> diproyeksikan sukses (dibandingkan 24% tanpa seleksi — <strong>lift 2,85×</strong>). Model menangkap <strong>77%</strong> dari seluruh UMKM layak; <strong>12 UMKM layak</strong> yang belum lolos (<em>false negative</em>) masuk jalur pembinaan hingga menembus threshold BRS, bukan ditolak permanen.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PHASE 7 & APPENDIX PREVIEW -->
+      <section class="section-block" id="sec-phase7">
+        <div class="section-header">
+          <div class="section-title-group">
+            <span class="phase-tag">Phase 7 • Audit Konfigurasi &amp; Tata Kelola Model</span>
+            <h3 class="section-title">Benchmark Leakage-Free (Konfigurasi A vs B vs C) &amp; Kerangka Dual-Model</h3>
+            <p class="section-subtitle">
+              Menguji secara empiris konsekuensi keputusan EDA pada 25 fold identik dengan uji berpasangan Wilcoxon signed-rank.
+            </p>
+          </div>
+        </div>
+
+        <div class="grid-3" id="config-benchmark-cards"></div>
+      </section>
+
+      <!-- APPENDIX A & B SUMMARY BLOCK -->
+      <section class="section-block" id="sec-appendix">
+        <div class="section-header">
+          <div class="section-title-group">
+            <span class="phase-tag">Appendix A &amp; Appendix B • Robustness Multivariat &amp; Eksplorasi Anomali</span>
+            <h3 class="section-title">Regresi Firth G-Computation (+46,8 pp) &amp; 5 Entitas “The Hidden Gems”</h3>
+            <p class="section-subtitle">
+              Kontrol perancu multivariat di bawah kondisi quasi-complete separation dan isolasi strategi ceruk dengan Isolation Forest.
+            </p>
+          </div>
+          <button type="button" class="btn btn-primary" id="btn-view-full-audit">
+            Lihat Tabel Lengkap Appendix A &amp; B →
+          </button>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h4 class="card-title">Appendix A — Firth Penalized-Likelihood &amp; G-Computation</h4>
+                <p class="card-subtitle">N = 215 | Events = 52 | 6 Prediktor | EPV = 8,7 | 1.000 Iterasi Bootstrap</p>
+              </div>
+              <span class="status-pill pass">LRT p = 5,0 × 10⁻²⁰</span>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table" id="table-firth-overview">
+                <thead>
+                  <tr>
+                    <th>Variabel (Kontrol Multivariat)</th>
+                    <th class="text-right">Koefisien</th>
+                    <th class="text-right">Odds Ratio</th>
+                    <th class="text-right">95% CI OR</th>
+                    <th class="text-right">P-Wald</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h4 class="card-title">Appendix B — Isolation Forest: 5 UMKM “The Hidden Gems”</h4>
+                <p class="card-subtitle">47 Sukses Pakem Konvensional vs 5 Sukses Anomali (contamination = 0,08)</p>
+              </div>
+              <span class="status-pill info">5 Strategi Ceruk</span>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table" id="table-hiddengems-overview">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Persona Strategi</th>
+                    <th class="text-right">Modal</th>
+                    <th class="text-right">Mkt</th>
+                    <th class="text-right">Exp</th>
+                    <th class="text-right">Adv</th>
+                    <th class="text-right">BRS_Strict</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ====================================================================
+         VIEW 2: STAGE SHOW (GUIDED PIPELINE STORY 9 STAGES)
+         ==================================================================== -->
+    <div class="view-panel" id="view-stageshow" role="tabpanel" aria-labelledby="tab-btn-stageshow">
+      <div class="stageshow-shell">
+        <div class="stageshow-top">
+          <div>
+            <span class="phase-tag">Interactive Stage Show • Presentasi Alur Riset</span>
+            <h3 class="section-title">Perjalanan Metodologi: Dari Data Mentah ke Lapisan Keputusan MBG</h3>
+          </div>
+
+          <div class="stage-stepper" id="stage-stepper-dots" role="tablist" aria-label="Pilih tahap presentasi"></div>
+
+          <div class="header-actions">
+            <button type="button" class="btn" id="btn-stage-prev">← Sebelumnya</button>
+            <button type="button" class="btn btn-primary" id="btn-stage-next">Berikutnya →</button>
+          </div>
+        </div>
+
+        <div class="stageshow-progress-track" aria-hidden="true">
+          <div class="stageshow-progress-fill" id="stage-progress-bar"></div>
+        </div>
+
+        <div class="stageshow-body" id="stageshow-content-area">
+          <!-- Left narrative pane -->
+          <div class="stage-narrative-pane">
+            <span class="stage-code-badge" id="stage-code">PHASE 1.1 – 1.3</span>
+            <h4 class="stage-title" id="stage-title">Judul Tahap</h4>
+            <p class="stage-headline" id="stage-headline">Headline Tahap</p>
+            <p class="stage-narrative" id="stage-narrative">Narasi lengkap tahap...</p>
+            <div class="stage-highlight-box" id="stage-metric-box"></div>
+            <div class="stage-takeaway-box" id="stage-takeaway-box"></div>
+          </div>
+
+          <!-- Right interactive stage visual pane -->
+          <div class="card" id="stage-visual-pane"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====================================================================
+         VIEW 3: SIMULATOR UMKMScorer v1.0 & BAYESIAN DECISION LAYER
+         ==================================================================== -->
+    <div class="view-panel" id="view-simulator" role="tabpanel" aria-labelledby="tab-btn-simulator">
+      <section class="section-block">
+        <div class="section-header">
+          <div class="section-title-group">
+            <span class="phase-tag">Phase 7.2 • Artefak Deployable umkm_scorer_v1.joblib</span>
+            <h3 class="section-title">Simulator Interaktif <span class="mono">UMKMScorer</span> v1.0 &amp; Rekomendasi Pembinaan</h3>
+            <p class="section-subtitle">
+              Uji profil pendaftar UMKM secara real-time menggunakan bobot L1 Logistic Regression + Kalibrator Platt Out-of-Fold dan lihat keputusan pada 3 rezim kebijakan.
+            </p>
+          </div>
+
+          <div class="header-actions">
+            <button type="button" class="btn btn-primary" data-preset="umkm-a">Preset: UMKM A (Siap • 94,0%)</button>
+            <button type="button" class="btn" data-preset="umkm-b">Preset: UMKM B (Pemula • 0,1%)</button>
+            <button type="button" class="btn" data-preset="gem-102">Preset: Hidden Gem #102</button>
+            <button type="button" class="btn" data-preset="gem-224">Preset: Hidden Gem #224</button>
+          </div>
+        </div>
+
+        <div class="simulator-grid">
+          <!-- Left: Feature Inputs -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h4 class="card-title">1. Konfigurasi 3 Pilar Fundamental (<span class="mono">BRS_Strict</span>)</h4>
+                <p class="card-subtitle">Klik untuk mengaktifkan/menonaktifkan pilar kesiapan bisnis pendaftar</p>
+              </div>
+              <span class="status-pill pass" id="sim-brs-badge">BRS_Strict = 3 / 3 (Lolos Ambang ≥ 2)</span>
+            </div>
+
+            <div class="pilar-toggles">
+              <button type="button" class="pilar-btn" id="pilar-plan" aria-pressed="true" data-pilar="Business_Plan">
+                <div class="pilar-btn-top">
+                  <span>PILAR 1</span>
+                  <span class="mono" id="pilar-plan-state">AKTIF (1)</span>
+                </div>
+                <div class="pilar-btn-name">Business Plan</div>
+                <div style="font-size:0.74rem; color:var(--text-secondary);">Dokumen rencana operasional &amp; arus kas</div>
+              </button>
+
+              <button type="button" class="pilar-btn" id="pilar-capital" aria-pressed="true" data-pilar="Initial_Capital">
+                <div class="pilar-btn-top">
+                  <span>PILAR 2</span>
+                  <span class="mono" id="pilar-capital-state">AKTIF (1)</span>
+                </div>
+                <div class="pilar-btn-name">Initial Capital</div>
+                <div style="font-size:0.74rem; color:var(--text-secondary);">Kecukupan modal kerja awal produksi</div>
+              </button>
+
+              <button type="button" class="pilar-btn" id="pilar-internet" aria-pressed="true" data-pilar="Internet_Usage">
+                <div class="pilar-btn-top">
+                  <span>PILAR 3</span>
+                  <span class="mono" id="pilar-internet-state">AKTIF (1)</span>
+                </div>
+                <div class="pilar-btn-name">Internet Usage</div>
+                <div style="font-size:0.74rem; color:var(--text-secondary);">Adopsi kanal digital &amp; pengadaan</div>
+              </button>
+            </div>
+
+            <hr style="border:none; border-top:1px solid var(--border-subtle);" />
+
+            <h4 class="card-title">2. Kapabilitas Operasional &amp; Profil Pemilik</h4>
+
+            <div class="grid-2" style="gap:14px;">
+              <div class="control-group">
+                <div class="control-label-row">
+                  <label for="sim-exp">Industry Experience (Tahun)</label>
+                  <span class="control-val-badge" id="val-sim-exp">8 thn</span>
+                </div>
+                <input type="range" id="sim-exp" min="0" max="25" step="1" value="8" />
+                <span style="font-size:0.73rem; color:var(--text-secondary);">Koefisien L1: +1,2062 (Penggerak #2)</span>
+              </div>
+
+              <div class="control-group">
+                <div class="control-label-row">
+                  <label for="sim-advice">Professional Advice (1–7)</label>
+                  <span class="control-val-badge" id="val-sim-advice">5 / 7</span>
+                </div>
+                <input type="range" id="sim-advice" min="1" max="7" step="1" value="5" />
+                <span style="font-size:0.73rem; color:var(--text-secondary);">Koefisien L1: +0,6854 (Penggerak #3)</span>
+              </div>
+
+              <div class="control-group">
+                <div class="control-label-row">
+                  <label for="sim-marketing">Marketing Effort (1–7)</label>
+                  <span class="control-val-badge" id="val-sim-marketing">5 / 7</span>
+                </div>
+                <input type="range" id="sim-marketing" min="1" max="7" step="1" value="5" />
+                <span style="font-size:0.73rem; color:var(--text-secondary);">Koefisien L1: +0,4952 (Penggerak #4)</span>
+              </div>
+
+              <div class="control-group">
+                <div class="control-label-row">
+                  <label for="sim-edu">Education Level (1–4)</label>
+                  <span class="control-val-badge" id="val-sim-edu">Level 3</span>
+                </div>
+                <input type="range" id="sim-edu" min="1" max="4" step="1" value="3" />
+                <span style="font-size:0.73rem; color:var(--text-secondary);">Koefisien L1: +0,0724 (Efek Marginal)</span>
+              </div>
+            </div>
+
+            <div class="grid-3" style="gap:10px; margin-top:4px;">
+              <button type="button" class="pilar-btn" id="toggle-parent" aria-pressed="true">
+                <div class="pilar-btn-top">
+                  <span>Parent Exp.</span>
+                  <span class="mono" id="state-parent">YA (1)</span>
+                </div>
+                <div style="font-size:0.73rem; color:var(--text-secondary);">Koef L1: +0,4223</div>
+              </button>
+
+              <button type="button" class="pilar-btn" id="toggle-partner" aria-pressed="true">
+                <div class="pilar-btn-top">
+                  <span>Partnership</span>
+                  <span class="mono" id="state-partner">YA (1)</span>
+                </div>
+                <div style="font-size:0.73rem; color:var(--text-secondary);">Koef L1: -0,1249</div>
+              </button>
+
+              <button type="button" class="pilar-btn" id="toggle-gender" aria-pressed="true">
+                <div class="pilar-btn-top">
+                  <span>Owner Gender</span>
+                  <span class="mono" id="state-gender">1 (Netral)</span>
+                </div>
+                <div style="font-size:0.73rem; color:var(--accent-emerald);">Koef L1: 0,0000 (Fair)</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Right: Scoring Output & Policy Triage -->
+          <div class="card">
+            <div class="score-gauge-card">
+              <div class="card-header">
+                <div>
+                  <span class="phase-tag">Output Inferensi UMKMScorer</span>
+                  <h4 class="card-title">Probabilitas Sukses Terkalibrasi (Platt OOF)</h4>
+                </div>
+                <span class="status-pill pass" id="sim-tier-pill">Prioritas Utama</span>
+              </div>
+
+              <div class="prob-big-display">
+                <div class="prob-number num" id="sim-prob-calibrated">94,0%</div>
+                <div style="text-align:right; font-size:0.78rem; color:var(--text-secondary);">
+                  <div>Raw Balanced Prob: <strong class="mono" id="sim-prob-raw">96,8%</strong></div>
+                  <div>Lift vs Base Rate (24,2%): <strong class="mono" id="sim-prob-lift">3,89×</strong></div>
+                </div>
+              </div>
+
+              <!-- GPU ScaleX Gauge Bar -->
+              <div class="gpu-bar-track" style="height:16px;">
+                <div class="gpu-bar-fill" id="sim-prob-bar" style="transform:scaleX(0.94);"></div>
+              </div>
+
+              <div style="display:flex; justify-content:space-between; font-size:0.73rem; color:var(--text-secondary);" class="mono">
+                <span>0%</span>
+                <span>Inklusif (25%)</span>
+                <span>Seimbang (35%)</span>
+                <span>Ketat (60%)</span>
+                <span>100%</span>
+              </div>
+
+              <div class="scenario-verdict-grid" id="sim-verdict-grid"></div>
+            </div>
+
+            <div class="stage-takeaway-box" id="sim-coaching-box"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- INTERACTIVE BAYESIAN THRESHOLD SWEEP & COST RATIO CALCULATOR -->
+      <section class="section-block" id="sec-cost-calculator">
+        <div class="section-header">
+          <div class="section-title-group">
+            <span class="phase-tag">Phase 6.3 • Kalkulator Kerangka Biaya Bayesian</span>
+            <h3 class="section-title">Eksplorasi Threshold Sweep &amp; Optimasi Rasio Biaya (<span class="mono">Cost_FP : Cost_FN</span>)</h3>
+            <p class="section-subtitle">
+              Geser ambang probabilitas atau ubah bobot kerugian mendanai vendor gagal (<span class="mono">Cost_FP</span>) vs menolak UMKM layak (<span class="mono">Cost_FN</span>).
+            </p>
+          </div>
+        </div>
+
+        <div class="grid-asymmetric">
+          <div class="card">
+            <div class="grid-3" style="gap:14px;">
+              <div class="control-group">
+                <div class="control-label-row">
+                  <label for="sweep-threshold-slider">Ambang Seleksi (t)</label>
+                  <span class="control-val-badge" id="val-sweep-threshold">0,35</span>
+                </div>
+                <input type="range" id="sweep-threshold-slider" min="0.05" max="0.90" step="0.05" value="0.35" />
+              </div>
+
+              <div class="control-group">
+                <div class="control-label-row">
+                  <label for="cost-fp-slider">Cost FP (Kontrak Gagal)</label>
+                  <span class="control-val-badge" id="val-cost-fp">1,0</span>
+                </div>
+                <input type="range" id="cost-fp-slider" min="0.5" max="5.0" step="0.5" value="1.0" />
+              </div>
+
+              <div class="control-group">
+                <div class="control-label-row">
+                  <label for="cost-fn-slider">Cost FN (Tolak UMKM Layak)</label>
+                  <span class="control-val-badge" id="val-cost-fn">1,0</span>
+                </div>
+                <input type="range" id="cost-fn-slider" min="0.5" max="5.0" step="0.5" value="1.0" />
+              </div>
+            </div>
+
+            <div class="stage-highlight-box" id="bayes-optimal-readout"></div>
+
+            <div class="table-scroll" style="max-height:360px;">
+              <table class="data-table" id="table-full-sweep">
+                <thead>
+                  <tr>
+                    <th>Ambang</th>
+                    <th class="text-right">Lolos</th>
+                    <th class="text-right">TP (Sukses)</th>
+                    <th class="text-right">FP (Gagal)</th>
+                    <th class="text-right">FN (Dibina)</th>
+                    <th class="text-right">Precision</th>
+                    <th class="text-right">Recall</th>
+                    <th class="text-right">F1-Score</th>
+                    <th class="text-right">Expected Cost</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card" id="confusion-matrix-card"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ====================================================================
+         VIEW 4: AUDIT METODOLOGI, FIRTH (APPENDIX A) & HIDDEN GEMS (APPENDIX B)
+         ==================================================================== -->
+    <div class="view-panel" id="view-audit" role="tabpanel" aria-labelledby="tab-btn-audit">
+      <!-- Appendix A Deep Dive -->
+      <section class="section-block">
+        <div class="section-header">
+          <div class="section-title-group">
+            <span class="phase-tag">Appendix A • Uji Ketahanan Multivariat</span>
+            <h3 class="section-title">Firth Penalized-Likelihood Logistic Regression &amp; G-Computation</h3>
+            <p class="section-subtitle">
+              Menjinakkan <em>Quasi-Complete Separation</em> tanpa hyperparameter arbitrer (Jeffreys prior) dengan 5 variabel kontrol perancu (EPV = 8,7).
+            </p>
+          </div>
+        </div>
+
+        <div class="grid-asymmetric">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h4 class="card-title">Tabel Parameter Regresi Firth Multivariat (Newton-Raphson Modified Score)</h4>
+                <p class="card-subtitle">Penalized Likelihood Ratio Test untuk BRS_Threshold: χ² = 84,0 (p = 5,0 × 10⁻²⁰)</p>
+              </div>
+              <span class="status-pill pass">Robust terhadap Confounders</span>
+            </div>
+
+            <div class="table-scroll">
+              <table class="data-table" id="table-firth-full">
+                <thead>
+                  <tr>
+                    <th>Parameter Model</th>
+                    <th class="text-right">Coefficient (β)</th>
+                    <th class="text-right">Std. Error</th>
+                    <th class="text-right">Odds Ratio</th>
+                    <th class="text-right">CI 2,5%</th>
+                    <th class="text-right">CI 97,5%</th>
+                    <th class="text-right">P-Wald</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h4 class="card-title">G-Computation Standardized Risk Difference</h4>
+                <p class="card-subtitle">1.000 Iterasi Bootstrap pada Risk Difference (terikat di [-1, 1])</p>
+              </div>
+            </div>
+
+            <div class="gpu-bar-list">
+              <div class="gpu-bar-row">
+                <span class="gpu-bar-label">Jika BRS_Strict &lt; 2</span>
+                <div class="gpu-bar-track">
+                  <div class="gpu-bar-fill rose" style="transform:scaleX(0.03);"></div>
+                </div>
+                <span class="gpu-bar-val">1,5%</span>
+              </div>
+              <div class="gpu-bar-row">
+                <span class="gpu-bar-label">Jika BRS_Strict ≥ 2</span>
+                <div class="gpu-bar-track">
+                  <div class="gpu-bar-fill" style="transform:scaleX(0.483);"></div>
+                </div>
+                <span class="gpu-bar-val">48,3%</span>
+              </div>
+              <div class="gpu-bar-row">
+                <span class="gpu-bar-label">Adjusted Risk Diff</span>
+                <div class="gpu-bar-track">
+                  <div class="gpu-bar-fill" style="transform:scaleX(0.468);"></div>
+                </div>
+                <span class="gpu-bar-val">+46,8 pp</span>
+              </div>
+            </div>
+
+            <div class="stage-highlight-box">
+              <strong>Mengapa Firth + G-Computation, Bukan L2 (Ridge) Odds Ratio?</strong><br />
+              1. Pada regularisasi L2 standar, nilai Odds Ratio berubah mengikuti pilihan hyperparameter <span class="mono">C</span>. Penalti Firth (Jeffreys prior) bebas hyperparameter arbitrer.<br />
+              2. Karena hanya 1 dari 103 UMKM di bawah threshold yang sukses, Odds Ratio akan selalu ekstrem (115,66×). <strong>Adjusted Risk Difference (+46,8 poin persen; 95% CI [38,3%; 56,8%])</strong> adalah metrik yang jujur, stabil, dan langsung dapat dicerna pembuat kebijakan.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Appendix B Deep Dive: Hidden Gems -->
+      <section class="section-block">
+        <div class="section-header">
+          <div class="section-title-group">
+            <span class="phase-tag">Appendix B • Isolasi Anomali Spasial Multivariat</span>
+            <h3 class="section-title">Deteksi Strategi Idiosinkratik (“The Hidden Gems”) via Isolation Forest</h3>
+            <p class="section-subtitle">
+              Menemukan 5 pelaku UMKM sukses (<span class="mono">Anomaly_Label = -1</span>) dari 52 populasi sukses yang menembus pasar dengan strategi di luar pakem konvensional.
+            </p>
+          </div>
+        </div>
+
+        <div class="grid-3" id="hidden-gems-cards"></div>
+      </section>
+
+      <!-- Roadmap & Methodological Limitations -->
+      <section class="section-block">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h4 class="card-title">Peta Alur Metodologi 8 Fase (End-to-End Pipeline)</h4>
+                <p class="card-subtitle">Rekapitulasi arsitektur dari pembersihan data hingga tata kelola deployment</p>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table" id="table-roadmap">
+                <thead>
+                  <tr>
+                    <th>Fase</th>
+                    <th>Fokus Metodologi</th>
+                    <th>Output Kunci</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h4 class="card-title">Batas Klaim &amp; Agenda Validasi Prospektif</h4>
+                <p class="card-subtitle">Transparansi ilmiah sebelum model digunakan menyeleksi anggaran negara</p>
+              </div>
+              <span class="status-pill warn">Proof-of-Concept Metodologi</span>
+            </div>
+
+            <div class="stage-highlight-box">
+              <strong>1. Audit Sisa Optimisme EDA:</strong> Keputusan eliminasi <span class="mono">Age</span> dan agregasi <span class="mono">BRS_Strict</span> telah divalidasi silang di Phase 7.1 (Konfigurasi B), di mana L1 di dalam tiap fold secara independen menolkan <span class="mono">Age</span> dan <span class="mono">Owner_Gender</span>.
+            </div>
+            <div class="stage-highlight-box">
+              <strong>2. Validitas Eksternal Rantai Pasok MBG:</strong> Dataset kompetisi publik ini belum memuat fitur spesifik pangan (kapasitas dapur, higienitas/sertifikasi keamanan pangan, jarak logistik sekolah). Deployment wajib memperkaya fitur domain tersebut.
+            </div>
+            <div class="stage-highlight-box">
+              <strong>3. Asosiasi Robust vs Kausalitas Murni:</strong> Data bersifat <em>cross-sectional</em> observasional. Meski bertahan terhadap 5 kontrol perancu di regresi Firth, guncangan makroekonomi tetap berada di luar model.
+            </div>
+            <div class="stage-highlight-box">
+              <strong>4. Kalibrasi Prospektif:</strong> Ambang 0,35 dipilih pada prediksi <em>out-of-fold</em> dan wajib divalidasi pada kohort pendaftar baru MBG serta dimonitor terhadap <em>model drift</em> tiap siklus program.
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- MODAL: MODEL CARD v1.0 (RECIPE 5 from RECIPES.md: 250ms --ease-out, scale(0.96)) -->
+  <div class="modal-backdrop" id="modelcard-modal" data-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modal-title-modelcard">
+    <div class="modal-card">
+      <div class="card-header" style="margin-bottom:16px;">
+        <div>
+          <span class="phase-tag">Tata Kelola AI &amp; Transparansi Kebijakan</span>
+          <h3 class="section-title" id="modal-title-modelcard">Model Card — UMKM Success Scorer v1.0</h3>
+        </div>
+        <div class="header-actions">
+          <button type="button" class="btn btn-primary" id="btn-copy-modelcard">Salin JSON Ringkasan</button>
+          <button type="button" class="btn" id="btn-close-modelcard">Tutup ✕</button>
+        </div>
+      </div>
+      <div id="modelcard-modal-body" style="display:flex; flex-direction:column; gap:12px;"></div>
+    </div>
+  </div>
+
+  <!-- FLOATING CHART TOOLTIP (RECIPE 4 from RECIPES.md: 125ms --ease-out, data-instant) -->
+  <div class="chart-tooltip" id="chart-tooltip" data-hidden="true" role="tooltip"></div>
+
+  <!-- TOAST REGION (RECIPE 6 from RECIPES.md: 400ms ease, @starting-style) -->
+  <div class="toast-region" id="toast-region" aria-live="polite"></div>
+
+  <script src="data.js" defer></script>
+  <script src="app.js" defer></script>
+</body>
+</html>
