@@ -363,6 +363,22 @@ table td,
   color: #05111f;
 }
 
+.segmented-shell {
+  border-radius: 10px;
+  padding: 3px;
+}
+
+.segmented-shell .tabs-active-copy {
+  inset: 3px;
+  clip-path: inset(0 50% 0 0 round 7px);
+}
+
+.segmented-btn {
+  padding: 7px 12px;
+  font-size: 0.78rem;
+  border-radius: 7px;
+}
+
 /* Main Container */
 .main-container {
   max-width: 1400px;
@@ -382,6 +398,12 @@ table td,
   grid-template-columns: 1.6fr 1fr;
   gap: 24px;
   align-items: center;
+}
+
+.hero-enter {
+  opacity: 0;
+  transform: translateY(6px);
+  animation: fadeIn 260ms var(--ease-out) forwards;
 }
 
 .hero-eyebrow {
@@ -928,14 +950,33 @@ table td,
   overflow: visible;
 }
 
+.svg-bar-group rect {
+  transition: opacity 150ms ease, filter 150ms ease;
+}
+
+.cal-pt,
+.sweep-pt {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 140ms var(--ease-out), opacity 140ms ease;
+}
+
 /* ==========================================================================
    RECIPE 4: Tooltip (from RECIPES.md)
    125ms --ease-out, scale(0.97), transform-origin: var(--transform-origin),
-   and [data-instant="true"] skips transition when moving across neighbors
+   [data-instant="true"] skips transition across neighbors,
+   outer wrapper uses translate3d for 100% GPU compositor positioning
    ========================================================================== */
-.chart-tooltip {
+.chart-tooltip-pos {
   position: fixed;
+  top: 0;
+  left: 0;
   z-index: 200;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.chart-tooltip {
   background: var(--bg-surface-elevated);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
@@ -946,6 +987,8 @@ table td,
   max-width: 280px;
   pointer-events: none;
   transform-origin: var(--transform-origin, bottom center);
+  opacity: 1;
+  transform: scale(1);
   transition:
     transform 125ms var(--ease-out),
     opacity 125ms var(--ease-out);
@@ -1215,6 +1258,25 @@ input[type="range"] {
   font-weight: 800;
   letter-spacing: -0.03em;
   color: var(--accent-emerald);
+  transition: color 180ms ease;
+}
+
+.gauge-track-marked {
+  overflow: hidden;
+}
+
+.gauge-tick {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: rgba(241, 245, 249, 0.55);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.gauge-tick-rec {
+  background: var(--accent-emerald);
 }
 
 .scenario-verdict-grid {
@@ -1231,14 +1293,124 @@ input[type="range"] {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  transition:
+    border-color 180ms ease,
+    background-color 180ms ease;
+}
+
+.verdict-label {
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+}
+
+.verdict-status {
+  font-weight: 800;
+  font-size: 0.84rem;
+  transition: color 180ms ease;
 }
 
 .verdict-box.passed {
   border-color: rgba(16, 185, 129, 0.45);
+  background: rgba(16, 185, 129, 0.06);
+}
+
+.verdict-box.passed .verdict-status {
+  color: var(--accent-emerald);
 }
 
 .verdict-box.failed {
   border-color: rgba(244, 63, 94, 0.35);
+  background: rgba(244, 63, 94, 0.05);
+}
+
+.verdict-box.failed .verdict-status {
+  color: var(--accent-rose);
+}
+
+/* ==========================================================================
+   RECIPE: Accordion / Collapse (from RECIPES.md)
+   JS-measured height 200ms --ease-out + opacity 200ms --ease-out
+   ========================================================================== */
+.accordion-shell {
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  overflow: hidden;
+}
+
+.accordion-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 14px;
+  border: none;
+  background: transparent;
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.81rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: left;
+  transition:
+    transform 160ms var(--ease-out),
+    background-color 160ms ease;
+}
+
+.accordion-trigger:active {
+  transform: scale(0.99);
+}
+
+.accordion-trigger:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: -2px;
+}
+
+.accordion-chevron {
+  display: inline-block;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  transition: transform 200ms var(--ease-out);
+}
+
+.accordion-trigger[aria-expanded="true"] .accordion-chevron {
+  transform: rotate(180deg);
+}
+
+.accordion-panel {
+  height: 0;
+  opacity: 0;
+  overflow: hidden;
+  transition:
+    height 200ms var(--ease-out),
+    opacity 200ms var(--ease-out);
+}
+
+.accordion-panel[data-open="true"] {
+  opacity: 1;
+}
+
+.accordion-inner {
+  padding: 4px 14px 14px;
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.contrib-row {
+  display: grid;
+  grid-template-columns: 155px 1fr 68px;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.76rem;
+}
+
+.status-pill {
+  transition:
+    background-color 180ms ease,
+    color 180ms ease;
 }
 
 /* ==========================================================================
@@ -1261,6 +1433,11 @@ input[type="range"] {
 .modal-backdrop[data-hidden="true"] {
   opacity: 0;
   pointer-events: none;
+}
+
+.modal-backdrop[data-instant="true"],
+.modal-backdrop[data-instant="true"] .modal-card {
+  transition-duration: 0ms !important;
 }
 
 .modal-card {
@@ -1287,8 +1464,106 @@ input[type="range"] {
 }
 
 /* ==========================================================================
+   RECIPE: Drawer / Sheet + Drag-to-Dismiss (from RECIPES.md)
+   420ms --ease-drawer (cubic-bezier(0.32, 0.72, 0, 1)), symmetric entry/exit
+   ========================================================================== */
+.drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 160;
+  background: rgba(5, 10, 20, 0.72);
+  backdrop-filter: blur(6px);
+  display: flex;
+  justify-content: flex-end;
+  opacity: 1;
+  transition: opacity 250ms var(--ease-out);
+}
+
+.drawer-backdrop[data-hidden="true"] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.drawer-backdrop[data-instant="true"],
+.drawer-backdrop[data-instant="true"] .drawer-sheet {
+  transition-duration: 0ms !important;
+}
+
+.drawer-sheet {
+  width: min(480px, 100vw);
+  height: 100%;
+  background: var(--bg-surface);
+  border-left: 1px solid var(--border-strong);
+  padding: 18px 24px 24px;
+  box-shadow: var(--shadow-modal);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  touch-action: pan-y;
+  transform: translateX(0);
+  transition: transform 420ms var(--ease-drawer);
+}
+
+.drawer-sheet[data-closed="true"] {
+  transform: translateX(100%);
+}
+
+.drawer-sheet[data-dragging="true"] {
+  transition: none;
+  user-select: none;
+}
+
+.drawer-handle-area {
+  display: none;
+  justify-content: center;
+  padding: 4px 0 14px;
+  cursor: grab;
+  touch-action: none;
+}
+
+.drawer-handle-area:active {
+  cursor: grabbing;
+}
+
+.drawer-handle-bar {
+  width: 44px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--border-strong);
+}
+
+.drawer-body-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.drawer-footer {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.gem-clickable-card {
+  cursor: pointer;
+  transition:
+    transform 180ms var(--ease-out),
+    border-color 180ms ease;
+}
+
+.gem-clickable-card:active {
+  transform: scale(0.99);
+}
+
+.gem-row-clickable {
+  cursor: pointer;
+  transition: background-color 160ms ease;
+}
+
+/* ==========================================================================
    RECIPE 6: Toast (from RECIPES.md)
-   400ms ease on transform & opacity, @starting-style translateY(100%)
+   400ms ease on transform & opacity, @starting-style + [data-mounted] fallback
    ========================================================================== */
 .toast-region {
   position: fixed;
@@ -1311,8 +1586,8 @@ input[type="range"] {
   box-shadow: var(--shadow-modal);
   font-size: 0.82rem;
   font-weight: 600;
-  opacity: 1;
-  transform: translateY(0);
+  opacity: 0;
+  transform: translateY(100%);
   transition:
     opacity 400ms ease,
     transform 400ms ease;
@@ -1321,6 +1596,11 @@ input[type="range"] {
     opacity: 0;
     transform: translateY(100%);
   }
+}
+
+.toast[data-mounted="true"] {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 .toast[data-closing="true"] {
@@ -1347,6 +1627,16 @@ input[type="range"] {
     transform: translateY(-2px);
     border-color: var(--border-strong);
   }
+  .gem-clickable-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent-primary);
+  }
+  .gem-row-clickable:hover {
+    background: var(--accent-primary-soft);
+  }
+  .accordion-trigger:hover {
+    background: var(--bg-surface-elevated);
+  }
   .jump-pill:hover {
     border-color: var(--accent-primary);
     color: var(--accent-primary);
@@ -1354,6 +1644,14 @@ input[type="range"] {
   .stage-dot-btn:hover:not(.active) {
     border-color: var(--accent-primary);
     color: var(--text-primary);
+  }
+  .svg-bar-group:hover rect {
+    opacity: 1;
+    filter: brightness(1.12);
+  }
+  .cal-pt:hover,
+  .sweep-pt:hover {
+    transform: scale(1.38);
   }
 }
 
@@ -1366,6 +1664,7 @@ input[type="range"] {
   html {
     scroll-behavior: auto;
   }
+  .hero-enter,
   .stagger-item {
     transform: none;
     animation-name: fadeOnly;
@@ -1375,12 +1674,26 @@ input[type="range"] {
   .pilar-btn,
   .stage-dot-btn,
   .kpi-card,
+  .gem-clickable-card,
+  .accordion-trigger,
+  .accordion-chevron,
   .modal-card,
+  .drawer-sheet,
   .chart-tooltip,
-  .toast {
+  .toast,
+  .cal-pt,
+  .sweep-pt {
     transform: none !important;
   }
-  .tabs-active-copy {
+  .drawer-sheet[data-closed="true"] {
+    opacity: 0;
+  }
+  .tabs-active-copy,
+  .gpu-bar-fill,
+  .coef-bar-pos,
+  .coef-bar-neg,
+  .stageshow-progress-fill,
+  .accordion-panel {
     transition-duration: 0ms;
   }
 }
@@ -1412,5 +1725,24 @@ input[type="range"] {
   .gpu-bar-row,
   .coef-row {
     grid-template-columns: 130px 1fr 64px;
+  }
+  .drawer-backdrop {
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .drawer-sheet {
+    width: 100%;
+    height: auto;
+    max-height: 86vh;
+    border-left: none;
+    border-top: 1px solid var(--border-strong);
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+    transform: translateY(0);
+  }
+  .drawer-sheet[data-closed="true"] {
+    transform: translateY(100%);
+  }
+  .drawer-handle-area {
+    display: flex;
   }
 }

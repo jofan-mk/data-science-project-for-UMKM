@@ -111,7 +111,7 @@
   <!-- MAIN CONTENT -->
   <main class="main-container" id="main-content">
     <!-- HERO SUMMARY -->
-    <section class="hero-banner" aria-label="Ringkasan Eksekutif Proyek">
+    <section class="hero-banner hero-enter" aria-label="Ringkasan Eksekutif Proyek">
       <div>
         <div class="hero-eyebrow">Studi Kasus Rantai Pasok Makan Bergizi Gratis (MBG)</div>
         <h2 class="hero-title">
@@ -168,13 +168,19 @@
               Agregasi 3 pilar pra-intervensi (<span class="mono">Business_Plan + Initial_Capital + Internet_Usage</span>) dengan pita kepercayaan Wilson 95% CI dan uji eksak Fisher.
             </p>
           </div>
-          <div class="header-actions">
-            <button type="button" class="btn btn-primary" id="btn-brs-mode-raw" aria-pressed="true">
-              Distribusi Empiris (Skor 0–3)
-            </button>
-            <button type="button" class="btn" id="btn-brs-mode-firth" aria-pressed="false">
-              Firth G-Computation (BRS &lt; 2 vs ≥ 2)
-            </button>
+          <div class="clip-tabs-shell segmented-shell" id="brs-mode-shell" role="group" aria-label="Mode visualisasi Threshold Effect">
+            <div class="tabs-list-base" id="brs-mode-base">
+              <button type="button" class="tab-btn segmented-btn" id="btn-brs-mode-raw" aria-pressed="true" data-mode="raw">
+                Distribusi Empiris (Skor 0–3)
+              </button>
+              <button type="button" class="tab-btn segmented-btn" id="btn-brs-mode-firth" aria-pressed="false" data-mode="firth">
+                Firth G-Computation (&lt; 2 vs ≥ 2)
+              </button>
+            </div>
+            <div class="tabs-active-copy" aria-hidden="true" id="brs-mode-overlay">
+              <span class="tab-btn segmented-btn">Distribusi Empiris (Skor 0–3)</span>
+              <span class="tab-btn segmented-btn">Firth G-Computation (&lt; 2 vs ≥ 2)</span>
+            </div>
           </div>
         </div>
 
@@ -392,13 +398,19 @@
               Evaluasi 25-fold Stratified CV bebas leakage, pembuktian netralitas gender (<span class="mono">Owner_Gender = 0</span>), dan koreksi inflasi probabilitas <span class="mono">class_weight='balanced'</span>.
             </p>
           </div>
-          <div class="header-actions">
-            <button type="button" class="btn btn-primary" id="btn-coef-config-a" aria-pressed="true">
-              Koefisien Model Utama (Konfigurasi A)
-            </button>
-            <button type="button" class="btn" id="btn-coef-config-b" aria-pressed="false">
-              Embedded L1 Fitur Mentah (Konfigurasi B)
-            </button>
+          <div class="clip-tabs-shell segmented-shell" id="coef-mode-shell" role="group" aria-label="Mode perbandingan koefisien L1">
+            <div class="tabs-list-base" id="coef-mode-base">
+              <button type="button" class="tab-btn segmented-btn" id="btn-coef-config-a" aria-pressed="true" data-mode="configA">
+                Model Utama (Konfigurasi A)
+              </button>
+              <button type="button" class="tab-btn segmented-btn" id="btn-coef-config-b" aria-pressed="false" data-mode="configB">
+                Embedded L1 (Konfigurasi B)
+              </button>
+            </div>
+            <div class="tabs-active-copy" aria-hidden="true" id="coef-mode-overlay">
+              <span class="tab-btn segmented-btn">Model Utama (Konfigurasi A)</span>
+              <span class="tab-btn segmented-btn">Embedded L1 (Konfigurasi B)</span>
+            </div>
           </div>
         </div>
 
@@ -590,7 +602,7 @@
             <div class="card-header">
               <div>
                 <h4 class="card-title">Appendix B — Isolation Forest: 5 UMKM “The Hidden Gems”</h4>
-                <p class="card-subtitle">47 Sukses Pakem Konvensional vs 5 Sukses Anomali (contamination = 0,08)</p>
+                <p class="card-subtitle">47 Sukses Pakem Konvensional vs 5 Sukses Anomali (contamination = 0,08) • Klik baris untuk buka panel detail</p>
               </div>
               <span class="status-pill info">5 Strategi Ceruk</span>
             </div>
@@ -805,9 +817,12 @@
                 </div>
               </div>
 
-              <!-- GPU ScaleX Gauge Bar -->
-              <div class="gpu-bar-track" style="height:16px;">
+              <!-- GPU ScaleX Gauge Bar with Policy Threshold Markers -->
+              <div class="gpu-bar-track gauge-track-marked" style="height:16px;">
                 <div class="gpu-bar-fill" id="sim-prob-bar" style="transform:scaleX(0.94);"></div>
+                <span class="gauge-tick" style="left:25%;" title="Ambang Inklusif (25%)"></span>
+                <span class="gauge-tick gauge-tick-rec" style="left:35%;" title="Ambang Seimbang (35%)"></span>
+                <span class="gauge-tick" style="left:60%;" title="Ambang Ketat (60%)"></span>
               </div>
 
               <div style="display:flex; justify-content:space-between; font-size:0.73rem; color:var(--text-secondary);" class="mono">
@@ -818,7 +833,31 @@
                 <span>100%</span>
               </div>
 
-              <div class="scenario-verdict-grid" id="sim-verdict-grid"></div>
+              <div class="scenario-verdict-grid" id="sim-verdict-grid">
+                <div class="verdict-box passed" id="verdict-inklusif">
+                  <div class="verdict-label">Mode Inklusif (≥ 0,25)</div>
+                  <div class="verdict-status mono" id="verdict-inklusif-status">✓ LOLOS SELEKSI</div>
+                </div>
+                <div class="verdict-box passed" id="verdict-seimbang">
+                  <div class="verdict-label">Mode Seimbang (≥ 0,35)</div>
+                  <div class="verdict-status mono" id="verdict-seimbang-status">✓ LOLOS SELEKSI</div>
+                </div>
+                <div class="verdict-box passed" id="verdict-ketat">
+                  <div class="verdict-label">Mode Ketat (≥ 0,60)</div>
+                  <div class="verdict-status mono" id="verdict-ketat-status">✓ LOLOS SELEKSI</div>
+                </div>
+              </div>
+
+              <!-- RECIPE: Accordion (JS-measured height 200ms --ease-out + opacity) -->
+              <div class="accordion-shell" id="sim-breakdown-accordion">
+                <button type="button" class="accordion-trigger" id="btn-toggle-breakdown" aria-expanded="false" aria-controls="sim-breakdown-panel">
+                  <span>Bedah Kontribusi Log-Odds L1 per Fitur</span>
+                  <span class="accordion-chevron" aria-hidden="true">▾</span>
+                </button>
+                <div class="accordion-panel" id="sim-breakdown-panel" data-open="false" aria-hidden="true">
+                  <div class="accordion-inner" id="sim-breakdown-list"></div>
+                </div>
+              </div>
             </div>
 
             <div class="stage-takeaway-box" id="sim-coaching-box"></div>
@@ -1061,8 +1100,32 @@
     </div>
   </div>
 
-  <!-- FLOATING CHART TOOLTIP (RECIPE 4 from RECIPES.md: 125ms --ease-out, data-instant) -->
-  <div class="chart-tooltip" id="chart-tooltip" data-hidden="true" role="tooltip"></div>
+  <!-- DRAWER / SHEET: HIDDEN GEM INSPECTOR (RECIPES.md Drawer 420ms --ease-drawer + Drag to Dismiss) -->
+  <div class="drawer-backdrop" id="gem-drawer-backdrop" data-hidden="true" role="dialog" aria-modal="true" aria-labelledby="drawer-title-gem">
+    <aside class="drawer-sheet" id="gem-drawer-sheet" data-closed="true">
+      <div class="drawer-handle-area" id="gem-drawer-drag-handle" title="Tarik untuk menutup">
+        <span class="drawer-handle-bar" aria-hidden="true"></span>
+      </div>
+      <div class="card-header" style="margin-bottom:14px;">
+        <div>
+          <span class="phase-tag" id="drawer-gem-badge">Appendix B • Isolation Forest Anomaly</span>
+          <h3 class="section-title" id="drawer-title-gem">Profil Strategi Hidden Gem</h3>
+        </div>
+        <button type="button" class="btn" id="btn-close-gem-drawer" aria-label="Tutup panel detail">Tutup ✕</button>
+      </div>
+      <div id="gem-drawer-body" class="drawer-body-content"></div>
+      <div class="drawer-footer">
+        <button type="button" class="btn btn-emerald" id="btn-drawer-load-sim" style="width:100%;">
+          Muat Profil Ini ke Simulator UMKMScorer →
+        </button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- FLOATING CHART TOOLTIP (RECIPE 4 from RECIPES.md: 125ms --ease-out, data-instant, GPU translate3d) -->
+  <div class="chart-tooltip-pos" id="chart-tooltip-pos" aria-hidden="true">
+    <div class="chart-tooltip" id="chart-tooltip" data-hidden="true" role="tooltip"></div>
+  </div>
 
   <!-- TOAST REGION (RECIPE 6 from RECIPES.md: 400ms ease, @starting-style) -->
   <div class="toast-region" id="toast-region" aria-live="polite"></div>
