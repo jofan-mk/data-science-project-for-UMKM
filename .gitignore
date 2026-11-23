@@ -1,0 +1,3 @@
+# Local agent skills & lockfile (keep local only)
+.agents/
+skills-lock.json

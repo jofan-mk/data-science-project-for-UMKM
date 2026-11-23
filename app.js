@@ -1,14 +1,11 @@
 /**
- * DSC LARPER DASHBOARD — APPLICATION CONTROLLER
- * Motion Architecture (.agents/skills/animate/SKILL.md & RECIPES.md):
- * 1. Exact tokens: --ease-out (0.23,1,0.32,1), --ease-in-out (0.77,0,0.175,1), --ease-drawer (0.32,0.72,0,1)
- * 2. Duplicated Clip-Path Indicators (Main Tabs + Analytical Segmented Controls)
- * 3. Directional Interruptible WAAPI Swaps (View Panels + Click-Driven Stage Show; Keyboard 0ms Instant)
- * 4. One-Time IntersectionObserver Data Viz Entrances (GPU scaleX/scaleY Bars & WAAPI clipPath Curve Wipes)
- * 5. GPU-Composited Instant-Neighbor Tooltips (translate3d + scale(0.97) + [data-instant])
- * 6. JS-Measured Accordion (Log-Odds Feature Contribution Breakdown)
- * 7. Hidden Gem Detail Drawer / Sheet with Drag-to-Dismiss (Pointer Capture, Multi-Touch Guard, Velocity Flick, Friction Damping)
- * 8. Strict prefers-reduced-motion handling across both CSS and WAAPI
+ * DSC LARPER — EDITORIAL POLICY & STATISTICAL MONOGRAPH CONTROLLER
+ * - Editorial data-ink charts (direct inline labels, Tufte minimalism, zero boxed legends)
+ * - Strict Emil Kowalski animation philosophy (.agents/skills/animate/SKILL.md & RECIPES.md)
+ *   - Exact tokens: --ease-out (0.23,1,0.32,1), --ease-in-out (0.77,0,0.175,1), --ease-drawer (0.32,0.72,0,1)
+ *   - Duplicated clip-path indicators, interruptible WAAPI directional swaps (0ms on keyboard),
+ *     one-time IntersectionObserver data entrances, JS-measured Accordion, Drag-to-Dismiss Drawer,
+ *     GPU translate3d instant-neighbor tooltip, mount-flag toast fallback.
  */
 
 (function () {
@@ -17,19 +14,18 @@
   const DATA = window.LARPER_DATA;
   if (!DATA) return;
 
-  // Exact Emil Kowalski easing curves (matching CSS tokens in styles.css)
   const EASE_OUT = "cubic-bezier(0.23, 1, 0.32, 1)";
   const EASE_IN_OUT = "cubic-bezier(0.77, 0, 0.175, 1)";
   const reducedMotionMq = window.matchMedia("(prefers-reduced-motion: reduce)");
   const prefersReducedMotion = () => reducedMotionMq.matches;
 
-  // Non-uniform diminishing stagger delays (RECIPES.md: +45, +35, +28, +22...)
+  // Non-uniform diminishing stagger delays (RECIPES.md)
   function staggerDelay(idx) {
     const steps = [0, 45, 80, 108, 130, 148, 162, 174, 184, 192, 200];
     return steps[idx] !== undefined ? steps[idx] : 210;
   }
 
-  // Track active WAAPI animations per element for clean interruption
+  // Interruptible WAAPI tracker
   const activeAnims = new WeakMap();
   function runAnim(el, keyframes, options) {
     if (!el || typeof el.animate !== "function") return null;
@@ -43,7 +39,7 @@
     return anim;
   }
 
-  // Fire a callback once when an element enters the viewport (never re-animates on scroll-back)
+  // One-time IntersectionObserver (never re-animates on scroll-back)
   const observedOnce = new WeakSet();
   function observeOnce(el, callback) {
     if (!el) return;
@@ -70,7 +66,7 @@
     io.observe(el);
   }
 
-  // Animate GPU horizontal bars (.gpu-bar-fill, .coef-bar-pos, .coef-bar-neg) from scaleX(0.02) -> data-scale
+  // Animate GPU horizontal bars from scaleX(0.02) -> data-scale
   function animateBarsIn(container) {
     if (!container) return;
     const bars = Array.from(container.querySelectorAll("[data-scale]"));
@@ -97,19 +93,16 @@
     });
   }
 
-  // Directional subtle swap for view panels and click-driven stage slides
+  // Directional swap for tab views & click-driven stage slides (0ms on keyboard)
   function animateDirectionalSwap(el, direction, { blurSeam = false, instant = false } = {}) {
     if (!el || instant) return;
     if (prefersReducedMotion()) {
-      runAnim(el, [{ opacity: 0.3 }, { opacity: 1 }], {
-        duration: 150,
-        easing: "ease"
-      });
+      runAnim(el, [{ opacity: 0.35 }, { opacity: 1 }], { duration: 150, easing: "ease" });
       return;
     }
     const shift = direction >= 0 ? 14 : -14;
     const fromFrame = blurSeam
-      ? { opacity: 0.35, transform: `translateX(${shift}px)`, filter: "blur(2px)" }
+      ? { opacity: 0.4, transform: `translateX(${shift}px)`, filter: "blur(2px)" }
       : { opacity: 0, transform: `translateX(${shift}px)` };
     const toFrame = blurSeam
       ? { opacity: 1, transform: "translateX(0px)", filter: "blur(0px)" }
@@ -121,12 +114,11 @@
     });
   }
 
-  // Application State
   const TAB_ORDER = ["overview", "stageshow", "simulator", "audit"];
   const state = {
     activeTab: "overview",
-    brsChartMode: "raw", // 'raw' | 'firth'
-    coefMode: "configA", // 'configA' | 'configB'
+    brsChartMode: "raw",
+    coefMode: "configA",
     stageIndex: 0,
     tooltipWarm: false,
     tooltipTimer: null,
@@ -152,7 +144,6 @@
     }
   };
 
-  // Formatters (Indonesian Locale)
   const fmtDec = (val, digits = 2) =>
     Number(val).toLocaleString("id-ID", {
       minimumFractionDigits: digits,
@@ -163,11 +154,10 @@
 
   /* ========================================================================
      1. DUPLICATED CLIP-PATH INDICATORS (RECIPES.md)
-        Shared helper for Main Tabs + Analytical Segmented Controls
      ======================================================================== */
   const clipUpdaters = [];
 
-  function bindClipSegmented({ baseId, overlayId, buttonSelector, radius = "9px", isActiveFn, onSelect }) {
+  function bindClipSegmented({ baseId, overlayId, buttonSelector, radius = "4px", isActiveFn, onSelect }) {
     const baseList = document.getElementById(baseId);
     const overlay = document.getElementById(overlayId);
     if (!baseList || !overlay) return () => {};
@@ -205,7 +195,7 @@
       baseId: "tabs-base",
       overlayId: "tabs-overlay",
       buttonSelector: ".tab-btn",
-      radius: "9px",
+      radius: "4px",
       isActiveFn: (btn) => btn.dataset.tab === state.activeTab,
       onSelect: (btn) => switchTab(btn.dataset.tab)
     });
@@ -235,7 +225,6 @@
       hideTooltip();
       animateDirectionalSwap(activePanel, direction, { blurSeam: false, instant: false });
 
-      // Recalculate clip-paths for segmented controls inside newly visible panels
       requestAnimationFrame(() => {
         clipUpdaters.forEach((fn) => fn());
       });
@@ -263,13 +252,8 @@
       });
     }
 
-    // External triggers
-    document.getElementById("btn-launch-stageshow")?.addEventListener("click", () => {
-      switchTab("stageshow");
-    });
-    document.getElementById("btn-hero-try-scorer")?.addEventListener("click", () => {
-      switchTab("simulator");
-    });
+    document.getElementById("btn-launch-stageshow")?.addEventListener("click", () => switchTab("stageshow"));
+    document.getElementById("btn-hero-try-scorer")?.addEventListener("click", () => switchTab("simulator"));
     document.getElementById("btn-jump-to-cost-sim")?.addEventListener("click", () => {
       switchTab("simulator");
       setTimeout(() => {
@@ -285,8 +269,7 @@
   }
 
   /* ========================================================================
-     2. TOOLTIP ENGINE WITH INSTANT NEIGHBOR ACTIVATION & GPU translate3d
-        (RECIPES.md: 125ms --ease-out, scale(0.97), [data-instant="true"])
+     2. TOOLTIP ENGINE (RECIPES.md: GPU translate3d + 125ms / 0ms instant)
      ======================================================================== */
   const tooltipPosEl = document.getElementById("chart-tooltip-pos");
   const tooltipEl = document.getElementById("chart-tooltip");
@@ -351,7 +334,6 @@
     toast.textContent = message;
     region.appendChild(toast);
 
-    // Mount-flag fallback for browsers without @starting-style (RECIPES.md)
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
         toast.setAttribute("data-mounted", "true");
@@ -365,30 +347,70 @@
   }
 
   /* ========================================================================
-     4. KPI STRIP (Staggered Group Entrance with Non-Uniform Delays)
+     4. KEY FIGURES LEDGER STRIP (Asymmetric primary emphasis, no card spam)
      ======================================================================== */
-  function renderKpis() {
+  function renderLedger() {
     const container = document.getElementById("kpi-strip");
     if (!container) return;
 
-    container.innerHTML = DATA.kpis
+    // Order with primary finding first (+46,8 pp Adjusted Risk Difference)
+    const ordered = [
+      {
+        primary: true,
+        tone: "teal",
+        kicker: "Temuan Utama · Firth G-Comp",
+        label: "Adjusted Risk Difference (BRS ≥ 2)",
+        value: "+46,8 pp",
+        note: "P(Sukses) naik dari 1,5% ke 48,3% · 95% CI [38,3; 56,8]"
+      },
+      {
+        tone: "neutral",
+        kicker: "Phase 1.1 · Sampel Valid",
+        label: "Populasi Bersih",
+        value: "215 UMKM",
+        note: "35 logical outliers (14,0%) di-drop dari 250 baris"
+      },
+      {
+        tone: "rust",
+        kicker: "Phase 1.2 · Imbalance",
+        label: "Base Rate Sukses",
+        value: "24,19%",
+        note: "52 sukses vs 163 gagal · metrik wajib PR-AUC"
+      },
+      {
+        tone: "cobalt",
+        kicker: "Phase 5.2 · Nested CV",
+        label: "PR-AUC Jujur",
+        value: "0,764",
+        note: "ROC-AUC 0,920 · Brier 0,102 setelah Platt OOF"
+      },
+      {
+        tone: "teal",
+        kicker: "Phase 6 · Ambang 0,35",
+        label: "Lift Seleksi Seimbang",
+        value: "2,85×",
+        note: "58 lolos, 69% sukses (40/58), recall 77%"
+      }
+    ];
+
+    container.innerHTML = ordered
       .map(
-        (k) => `
-      <article class="kpi-card stagger-item" data-tone="${k.tone}">
+        (item) => `
+      <div class="ledger-cell stagger-item" data-primary="${item.primary ? "true" : "false"}" data-tone="${item.tone}">
         <div>
-          <div class="kpi-badge">${k.badge}</div>
-          <div class="kpi-label">${k.label}</div>
+          <div class="ledger-kicker">${item.kicker}</div>
+          <div class="ledger-label">${item.label}</div>
         </div>
-        <div class="kpi-value num">${k.value}</div>
-        <div class="kpi-subtext">${k.subtext}</div>
-      </article>
+        <div class="ledger-value num">${item.value}</div>
+        <div class="ledger-note">${item.note}</div>
+      </div>
     `
       )
       .join("");
   }
 
   /* ========================================================================
-     5. PHASE 2 & 3: BRS THRESHOLD EFFECT CHART (SVG + WILSON 95% CI)
+     5. SECTION 01: BRS THRESHOLD EFFECT (Direct-Labeled FT/OWID SVG Chart)
      ======================================================================== */
   function renderBrsSection() {
     const tbody = document.querySelector("#table-brs-stats tbody");
@@ -397,14 +419,14 @@
         .map(
           (row) => `
         <tr class="${row.score >= 2 ? "row-highlight" : ""}">
-          <td><strong>BRS_Strict = ${row.score}</strong></td>
+          <td class="mono"><strong>BRS = ${row.score}</strong></td>
           <td class="text-right num">${row.nObs}</td>
           <td class="text-right num">${row.nSuccess}</td>
           <td class="text-right num"><strong>${fmtPct(row.successRate, 1)}</strong></td>
           <td class="text-right mono">[${fmtPct(row.ciLower, 1)} – ${fmtPct(row.ciUpper, 1)}]</td>
           <td>
-            <span class="status-pill ${row.score >= 2 ? "pass" : "fail"}">
-              ${row.score >= 2 ? "Lolos Ambang (≥ 2)" : "Di Bawah Ambang (< 2)"}
+            <span class="state-tag ${row.score >= 2 ? "pass" : "fail"}">
+              ${row.score >= 2 ? "Di atas ambang (≥ 2)" : "Di bawah ambang"}
             </span>
           </td>
         </tr>
@@ -413,7 +435,6 @@
         .join("");
     }
 
-    // 2D Crosstab
     const ctBody = document.querySelector("#table-crosstab-2d tbody");
     if (ctBody) {
       const ct = DATA.phase2And3.crosstab2D;
@@ -432,7 +453,7 @@
           .join("") +
         `
         <tr class="row-highlight">
-          <td><strong>Total Populasi</strong></td>
+          <td><strong>Total</strong></td>
           <td class="text-right num"><strong>${ct.totals.offline}</strong></td>
           <td class="text-right num"><strong>${ct.totals.online}</strong></td>
           <td class="text-right num"><strong>${ct.totals.grandTotal}</strong></td>
@@ -440,31 +461,27 @@
       `;
     }
 
-    // 3 Strategic Red Flags
+    // 3 Strategic Red Flags as clean flat ruled trio
     const rfGrid = document.getElementById("red-flags-grid");
     if (rfGrid) {
       rfGrid.innerHTML = DATA.phase2And3.redFlags
         .map(
           (rf) => `
-        <article class="card">
-          <div class="card-header">
-            <span class="phase-tag">Strategic Red Flag #${rf.number}</span>
-            <span class="status-pill warn">Temuan Taktis</span>
-          </div>
-          <h4 class="card-title">${rf.title}</h4>
-          <p class="card-subtitle" style="line-height:1.55;">${rf.body}</p>
+        <article class="ruled-trio-item">
+          <span class="section-kicker">Catatan Kebijakan ${rf.number}</span>
+          <h3 class="panel-title">${rf.title}</h3>
+          <p class="panel-subtitle" style="line-height:1.55;">${rf.body}</p>
         </article>
       `
         )
         .join("");
     }
 
-    // Bind Duplicated Clip-Path Segmented Control for Raw vs Firth
     bindClipSegmented({
       baseId: "brs-mode-base",
       overlayId: "brs-mode-overlay",
       buttonSelector: ".segmented-btn",
-      radius: "7px",
+      radius: "3px",
       isActiveFn: (btn) => btn.dataset.mode === state.brsChartMode,
       onSelect: (btn, allBtns) => {
         const nextMode = btn.dataset.mode;
@@ -490,7 +507,7 @@
         rect,
         [
           { transform: "scaleY(0.06)", opacity: 0.4 },
-          { transform: "scaleY(1)", opacity: 0.92 }
+          { transform: "scaleY(1)", opacity: 0.94 }
         ],
         {
           duration: 280,
@@ -522,32 +539,32 @@
       const titleEl = document.getElementById("brs-chart-title");
       const subEl = document.getElementById("brs-chart-subtitle");
       if (isFirth) {
-        if (titleEl) titleEl.textContent = "G-Computation Marginal Probability (Firth Multivariate Adjusted)";
-        if (subEl) subEl.textContent = "Setelah mengontrol pendidikan, pengalaman, keluarga, pendampingan, dan gender: +46,8 poin persen [38,3%; 56,8%].";
+        if (titleEl) titleEl.textContent = "Probabilitas marginal terstandarisasi (Firth G-Computation)";
+        if (subEl) subEl.textContent = "Setelah kontrol pendidikan, pengalaman, keluarga, pendampingan, dan gender: selisih risiko +46,8 poin persen.";
       } else {
-        if (titleEl) titleEl.textContent = "Analisis Threshold BRS_Strict vs Probabilitas Kesuksesan (95% Wilson CI)";
-        if (subEl) subEl.textContent = "Garis merah putus-putus menandai ambang struktural BRS_Strict ≥ 2. Arahkan kursor pada batang untuk detail Wilson CI.";
+        if (titleEl) titleEl.textContent = "Probabilitas sukses per skor BRS_Strict dengan pita kepercayaan Wilson 95%";
+        if (subEl) subEl.textContent = "Garis putus-putus menandai ambang struktural BRS_Strict ≥ 2. Arahkan kursor pada batang untuk detail Wilson CI.";
       }
     }
 
     const W = 640;
-    const H = 310;
-    const padL = 52;
-    const padR = 24;
-    const padT = 26;
-    const padB = 46;
+    const H = 315;
+    const padL = 46;
+    const padR = 20;
+    const padT = 38;
+    const padB = 42;
     const plotW = W - padL - padR;
     const plotH = H - padT - padB;
 
     const yToPx = (pct) => padT + plotH - (Math.min(100, Math.max(0, pct)) / 100) * plotH;
 
     let barsSvg = "";
-    const gridLines = [0, 20, 40, 60, 80, 100]
+    const gridLines = [0, 25, 50, 75, 100]
       .map((g) => {
         const y = yToPx(g);
         return `
-        <line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="rgba(148,163,184,0.14)" stroke-dasharray="3 3" />
-        <text x="${padL - 8}" y="${y + 4}" text-anchor="end" fill="var(--text-muted)" font-size="11" font-family="var(--font-mono)">${g}%</text>
+        <line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--border-subtle)" stroke-width="1" />
+        <text x="${padL - 8}" y="${y + 4}" text-anchor="end" fill="var(--text-muted)" font-size="10.5" font-family="var(--font-mono)">${g}%</text>
       `;
       })
       .join("");
@@ -555,32 +572,30 @@
     if (!isFirth) {
       const items = DATA.phase2And3.brsDistribution;
       const colW = plotW / items.length;
-      const barW = 74;
+      const barW = 72;
 
       barsSvg = items
         .map((d, idx) => {
           const cx = padL + idx * colW + colW / 2;
           const x = cx - barW / 2;
           const y = yToPx(d.successRate);
-          const h = Math.max(4, padT + plotH - y);
+          const h = Math.max(3, padT + plotH - y);
           const yCiHigh = yToPx(d.ciUpper);
           const yCiLow = yToPx(d.ciLower);
-          const fill = d.score >= 2 ? "var(--accent-emerald)" : "rgba(148,163,184,0.38)";
+          const fill = d.score >= 2 ? "var(--ink-teal)" : "var(--ink-stone)";
 
           return `
           <g class="svg-bar-group" data-idx="${idx}" style="cursor:pointer;">
-            <rect class="brs-bar-rect" x="${x}" y="${y}" width="${barW}" height="${h}" rx="6" fill="${fill}" opacity="0.92" />
-            <!-- Wilson 95% CI Error Bar -->
+            <rect class="brs-bar-rect" x="${x}" y="${y}" width="${barW}" height="${h}" rx="2" fill="${fill}" opacity="0.92" />
+            <!-- Wilson 95% CI Error Whisker -->
             <g class="brs-overlay-reveal">
-              <line x1="${cx}" y1="${yCiHigh}" x2="${cx}" y2="${yCiLow}" stroke="var(--accent-rose)" stroke-width="2.2" />
-              <line x1="${cx - 8}" y1="${yCiHigh}" x2="${cx + 8}" y2="${yCiHigh}" stroke="var(--accent-rose)" stroke-width="2.2" />
-              <line x1="${cx - 8}" y1="${yCiLow}" x2="${cx + 8}" y2="${yCiLow}" stroke="var(--accent-rose)" stroke-width="2.2" />
-              <!-- Annotation -->
-              <text x="${cx}" y="${Math.min(y, yCiHigh) - 18}" text-anchor="middle" fill="var(--text-primary)" font-size="12" font-weight="700" font-family="var(--font-mono)">${fmtPct(d.successRate, 1)}</text>
-              <text x="${cx}" y="${Math.min(y, yCiHigh) - 5}" text-anchor="middle" fill="var(--text-secondary)" font-size="10.5" font-family="var(--font-mono)">(n=${d.nObs})</text>
+              <line x1="${cx}" y1="${yCiHigh}" x2="${cx}" y2="${yCiLow}" stroke="var(--ink-rust)" stroke-width="2" />
+              <line x1="${cx - 7}" y1="${yCiHigh}" x2="${cx + 7}" y2="${yCiHigh}" stroke="var(--ink-rust)" stroke-width="2" />
+              <line x1="${cx - 7}" y1="${yCiLow}" x2="${cx + 7}" y2="${yCiLow}" stroke="var(--ink-rust)" stroke-width="2" />
+              <text x="${cx}" y="${Math.min(y, yCiHigh) - 18}" text-anchor="middle" fill="var(--text-primary)" font-size="12" font-weight="600" font-family="var(--font-mono)">${fmtPct(d.successRate, 1)}</text>
+              <text x="${cx}" y="${Math.min(y, yCiHigh) - 5}" text-anchor="middle" fill="var(--text-muted)" font-size="10" font-family="var(--font-mono)">n=${d.nObs}</text>
             </g>
-            <!-- X Label -->
-            <text x="${cx}" y="${H - 16}" text-anchor="middle" fill="var(--text-primary)" font-size="12" font-weight="700">BRS = ${d.score}</text>
+            <text x="${cx}" y="${H - 14}" text-anchor="middle" fill="var(--text-primary)" font-size="11.5" font-weight="600" font-family="var(--font-mono)">BRS = ${d.score}</text>
           </g>
         `;
         })
@@ -589,32 +604,33 @@
       const threshX = padL + colW * 2;
       barsSvg += `
         <g class="brs-overlay-reveal">
-          <line x1="${threshX}" y1="${padT - 8}" x2="${threshX}" y2="${padT + plotH}" stroke="var(--accent-rose)" stroke-width="2.2" stroke-dasharray="6 4" />
-          <text x="${threshX + 10}" y="${padT + 14}" fill="var(--accent-rose)" font-size="11.5" font-weight="700">Threshold BRS_Strict ≥ 2 (Odds Ratio 85,3×)</text>
+          <line x1="${threshX}" y1="${padT - 10}" x2="${threshX}" y2="${padT + plotH}" stroke="var(--ink-rust)" stroke-width="1.6" stroke-dasharray="5 4" />
+          <text x="${threshX - 10}" y="${padT + 10}" text-anchor="end" fill="var(--ink-rust)" font-size="11" font-weight="600" font-family="var(--font-sans)">Ambang struktural BRS ≥ 2</text>
+          <text x="${threshX - 10}" y="${padT + 24}" text-anchor="end" fill="var(--text-muted)" font-size="10" font-family="var(--font-mono)">1/103 sukses (&lt;2) → 51/112 sukses (≥2)</text>
         </g>
       `;
     } else {
       const firthItems = [
-        { label: "BRS_Strict < 2 (Kontrafaktual)", rate: 1.5, sub: "1 dari 103 sukses aktual", fill: "var(--accent-rose)" },
-        { label: "BRS_Strict ≥ 2 (Kontrafaktual)", rate: 48.3, sub: "Adjusted Risk Diff: +46,8 pp", fill: "var(--accent-emerald)" }
+        { label: "Kontrafaktual BRS < 2", rate: 1.5, sub: "1 dari 103 aktual", fill: "var(--ink-stone)" },
+        { label: "Kontrafaktual BRS ≥ 2", rate: 48.3, sub: "Adjusted RD: +46,8 pp", fill: "var(--ink-teal)" }
       ];
       const colW = plotW / 2;
-      const barW = 120;
+      const barW = 112;
 
       barsSvg = firthItems
         .map((d, idx) => {
           const cx = padL + idx * colW + colW / 2;
           const x = cx - barW / 2;
           const y = yToPx(d.rate);
-          const h = Math.max(5, padT + plotH - y);
+          const h = Math.max(4, padT + plotH - y);
           return `
           <g class="svg-bar-group">
-            <rect class="brs-bar-rect" x="${x}" y="${y}" width="${barW}" height="${h}" rx="8" fill="${d.fill}" opacity="0.92" />
+            <rect class="brs-bar-rect" x="${x}" y="${y}" width="${barW}" height="${h}" rx="2" fill="${d.fill}" opacity="0.94" />
             <g class="brs-overlay-reveal">
-              <text x="${cx}" y="${y - 20}" text-anchor="middle" fill="var(--text-primary)" font-size="14" font-weight="800" font-family="var(--font-mono)">${fmtPct(d.rate, 1)}</text>
-              <text x="${cx}" y="${y - 6}" text-anchor="middle" fill="var(--text-secondary)" font-size="11">${d.sub}</text>
+              <text x="${cx}" y="${y - 20}" text-anchor="middle" fill="var(--text-primary)" font-size="14" font-weight="600" font-family="var(--font-mono)">${fmtPct(d.rate, 1)}</text>
+              <text x="${cx}" y="${y - 6}" text-anchor="middle" fill="var(--text-muted)" font-size="10.5">${d.sub}</text>
             </g>
-            <text x="${cx}" y="${H - 16}" text-anchor="middle" fill="var(--text-primary)" font-size="12" font-weight="700">${d.label}</text>
+            <text x="${cx}" y="${H - 14}" text-anchor="middle" fill="var(--text-primary)" font-size="11.5" font-weight="600">${d.label}</text>
           </g>
         `;
         })
@@ -624,7 +640,7 @@
     box.innerHTML = `
       <svg viewBox="0 0 ${W} ${H}" class="chart-svg" role="img" aria-label="Grafik Threshold Effect BRS_Strict">
         ${gridLines}
-        <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="var(--border-strong)" />
+        <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="var(--border-ink)" stroke-width="1.2" />
         ${barsSvg}
       </svg>
     `;
@@ -641,7 +657,7 @@
             `
             <div><strong>${d.label}</strong></div>
             <div style="margin-top:4px;" class="mono">
-              Sukses: <strong>${d.nSuccess} / ${d.nObs} UMKM (${fmtPct(d.successRate, 1)})</strong><br/>
+              Sukses: <strong>${d.nSuccess} / ${d.nObs} (${fmtPct(d.successRate, 1)})</strong><br/>
               Wilson 95% CI: <strong>[${fmtPct(d.ciLower, 1)} – ${fmtPct(d.ciUpper, 1)}]</strong>
             </div>
             <div style="margin-top:5px; color:var(--text-secondary);">${d.interpretation}</div>
@@ -655,10 +671,9 @@
   }
 
   /* ========================================================================
-     6. PHASE 1: CLEANING, DEMOGRAPHIC SIGNAL, VIF & MUTUAL INFORMATION
+     6. SECTION 02: PHASE 1 — CLEANING, PERMUTATION, VIF & MUTUAL INFORMATION
      ======================================================================== */
   function renderPhase1Section() {
-    // Demographic Signal Table
     const demoBody = document.querySelector("#table-demographic-signal tbody");
     if (demoBody) {
       demoBody.innerHTML = DATA.phase1.demographicSignal
@@ -669,7 +684,7 @@
           <td class="text-right mono">${fmtDec(r.gini, 4)}</td>
           <td class="text-right mono"><strong>${fmtDec(r.permutation, 4)}</strong></td>
           <td>
-            <span class="status-pill ${r.decision === "RETAINED" ? "pass" : "fail"}">${r.decision}</span>
+            <span class="state-tag ${r.decision === "RETAINED" ? "pass" : "fail"}">${r.decision}</span>
           </td>
         </tr>
       `
@@ -677,7 +692,6 @@
         .join("");
     }
 
-    // Sample 3 rows
     const sampleBody = document.querySelector("#table-sample-clean tbody");
     if (sampleBody) {
       sampleBody.innerHTML = DATA.phase1.cleaning.sampleRows
@@ -701,7 +715,6 @@
         .join("");
     }
 
-    // Mutual Information GPU Bars (animated once on viewport entry)
     const miList = document.getElementById("mi-bar-list");
     if (miList) {
       const maxMi = DATA.phase1.mutualInformation[0].mi;
@@ -710,9 +723,9 @@
           const ratio = Math.max(0.02, item.mi / maxMi);
           const colorClass =
             item.feature === "Financial_Record_Keeping"
-              ? "amber"
+              ? "ochre"
               : item.mi < 0.005
-              ? "muted"
+              ? "stone"
               : "";
           return `
           <div class="gpu-bar-row" title="${item.role}">
@@ -728,7 +741,6 @@
       observeOnce(miList, () => animateBarsIn(miList));
     }
 
-    // VIF Table
     const vifBody = document.querySelector("#table-vif tbody");
     if (vifBody) {
       vifBody.innerHTML = DATA.phase1.vif
@@ -743,7 +755,7 @@
         .join("");
     }
 
-    // Correlation Matrix 4x4
+    // Correlation Matrix 4x4 with restrained data-encoded cell shading
     const corrThead = document.querySelector("#table-corr-matrix thead");
     const corrTbody = document.querySelector("#table-corr-matrix tbody");
     if (corrThead && corrTbody) {
@@ -760,13 +772,17 @@
         <tr>
           <td class="mono"><strong>${cm.shortLabels[i]}</strong></td>
           ${row
-            .map(
-              (val, j) => `
-            <td class="text-right mono" style="${i === j ? "color:var(--accent-primary);font-weight:700;" : ""}">
-              ${fmtDec(val, 3)}
-            </td>
-          `
-            )
+            .map((val, j) => {
+              const bgStyle =
+                i === j
+                  ? "background:var(--bg-recessed); font-weight:600; color:var(--text-muted);"
+                  : Math.abs(val) >= 0.1
+                  ? val > 0
+                    ? "background:var(--tint-teal);"
+                    : "background:var(--tint-rust);"
+                  : "";
+              return `<td class="text-right mono" style="${bgStyle}">${fmtDec(val, 3)}</td>`;
+            })
             .join("")}
         </tr>
       `
@@ -776,19 +792,18 @@
   }
 
   /* ========================================================================
-     7. PHASE 4 & 5: L1 COEFFICIENTS, NESTED CV & PLATT CALIBRATION
+     7. SECTION 03: PHASE 4 & 5 — L1 COEFFICIENTS, NESTED CV & PLATT CURVE
      ======================================================================== */
   function renderPhase4And5Section() {
     renderL1CoefChart({ animate: false });
     const l1Box = document.getElementById("l1-coef-chart");
     observeOnce(l1Box, () => animateBarsIn(l1Box));
 
-    // Bind Duplicated Clip-Path Segmented Control for Config A vs Config B
     bindClipSegmented({
       baseId: "coef-mode-base",
       overlayId: "coef-mode-overlay",
       buttonSelector: ".segmented-btn",
-      radius: "7px",
+      radius: "3px",
       isActiveFn: (btn) => btn.dataset.mode === state.coefMode,
       onSelect: (btn, allBtns) => {
         const nextMode = btn.dataset.mode;
@@ -799,49 +814,47 @@
       }
     });
 
-    // Arena comparison table
     const arenaBody = document.querySelector("#table-model-arena tbody");
     if (arenaBody) {
       arenaBody.innerHTML = `
         <tr>
-          <td><strong>Baseline Logistic Regression</strong> (25-Fold CV)</td>
+          <td>Baseline Logistic Regression (25-Fold)</td>
           <td class="text-right mono">0,798</td>
-          <td class="text-right mono">0,806 (±0,065)</td>
+          <td class="text-right mono">0,806</td>
           <td class="text-right mono">0,926</td>
-          <td class="mono">class_weight='balanced'</td>
+          <td class="mono">balanced</td>
         </tr>
         <tr>
-          <td><strong>Baseline Random Forest</strong> (25-Fold CV)</td>
+          <td>Baseline Random Forest (25-Fold)</td>
           <td class="text-right mono">0,755</td>
-          <td class="text-right mono">0,765 (±0,067)</td>
+          <td class="text-right mono">0,765</td>
           <td class="text-right mono">0,910</td>
-          <td class="mono">max_depth=5, balanced</td>
+          <td class="mono">depth=5</td>
         </tr>
         <tr class="row-highlight">
-          <td><strong>Tuned Logistic Regression (Juara)</strong></td>
+          <td><strong>Tuned L1 Logistic Regression</strong></td>
           <td class="text-right mono"><strong>0,803</strong></td>
           <td class="text-right mono">0,810</td>
           <td class="text-right mono">0,927</td>
-          <td class="mono">{'C': 1.0, 'penalty': 'l1'}</td>
+          <td class="mono">C=1,0, l1</td>
         </tr>
         <tr class="row-highlight">
-          <td><strong>Nested CV Logistic Regression (Jujur)</strong></td>
+          <td><strong>Nested CV L1 Logistic (Jujur)</strong></td>
           <td class="text-right mono"><strong>0,764 (±0,123)</strong></td>
           <td class="text-right mono"><strong>0,787</strong></td>
           <td class="text-right mono"><strong>0,920</strong></td>
-          <td class="mono">Outer 5×2, Inner 5-Fold</td>
+          <td class="mono">Outer 5×2</td>
         </tr>
         <tr>
-          <td><strong>Nested CV Random Forest (Jujur)</strong></td>
+          <td>Nested CV Random Forest (Jujur)</td>
           <td class="text-right mono">0,734 (±0,119)</td>
           <td class="text-right mono">0,759</td>
           <td class="text-right mono">0,905</td>
-          <td class="mono">max_depth=3, min_leaf=5</td>
+          <td class="mono">depth=3, leaf=5</td>
         </tr>
       `;
     }
 
-    // Calibration metrics table
     const calBody = document.querySelector("#table-calibration-metrics tbody");
     if (calBody) {
       calBody.innerHTML = DATA.phase4And5.calibration.metrics
@@ -849,8 +862,8 @@
           (m) => `
         <tr>
           <td><strong>${m.metric}</strong></td>
-          <td class="text-right mono" style="color:var(--accent-rose);">${fmtDec(m.raw, 3)}</td>
-          <td class="text-right mono" style="color:var(--accent-emerald);"><strong>${fmtDec(m.platt, 3)}</strong></td>
+          <td class="text-right mono" style="color:var(--ink-rust);">${fmtDec(m.raw, 3)}</td>
+          <td class="text-right mono" style="color:var(--ink-teal);"><strong>${fmtDec(m.platt, 3)}</strong></td>
           <td>${m.ideal}</td>
         </tr>
       `
@@ -872,10 +885,10 @@
     const subEl = document.getElementById("coef-card-subtitle");
 
     if (isConfigB) {
-      if (titleEl) titleEl.textContent = "Phase 7.1 — Seleksi Tertanam L1 pada Konfigurasi B (11 Fitur Mentah Tanpa BRS)";
-      if (subEl) subEl.textContent = "Validasi silang keputusan EDA: L1 secara independen menolkan Age (0,000) dan Owner_Gender (0,000).";
+      if (titleEl) titleEl.textContent = "Seleksi tertanam L1 pada Konfigurasi B (11 fitur mentah tanpa BRS)";
+      if (subEl) subEl.textContent = "Validasi silang EDA: L1 di dalam tiap fold secara independen menolkan Age (0,000) dan Owner_Gender (0,000).";
     } else {
-      if (titleEl) titleEl.textContent = "Phase 5.1 — Bobot Pengaruh Log-Odds Model Juara (Konfigurasi A, L1 Penalty)";
+      if (titleEl) titleEl.textContent = "Bobot pengaruh Log-Odds model juara (Konfigurasi A, L1 Penalty)";
       if (subEl) subEl.textContent = "BRS_Strict (+3,0569) mendominasi prediksi; Owner_Gender ditekan menjadi tepat 0,0000.";
     }
 
@@ -896,14 +909,14 @@
         const posScale = item.coef > 0 ? Math.min(1, item.coef / maxPos) : 0;
         const negScale = item.coef < 0 ? Math.min(1, Math.abs(item.coef) / maxNeg) : 0;
         const valColor = isZero
-          ? "var(--accent-amber)"
+          ? "var(--ink-ochre)"
           : item.coef > 0
-          ? "var(--accent-emerald)"
-          : "var(--accent-rose)";
+          ? "var(--ink-teal)"
+          : "var(--ink-rust)";
 
         return `
         <div class="coef-row" title="${item.note || ""}">
-          <span class="mono" style="font-weight:600; ${isZero ? "color:var(--accent-amber);" : ""}">
+          <span class="mono" style="font-weight:500; ${isZero ? "color:var(--ink-ochre);" : ""}">
             ${item.feature}
           </span>
           <div class="coef-track">
@@ -911,7 +924,7 @@
             <div class="coef-bar-pos" data-scale="${posScale.toFixed(4)}" style="transform: scaleX(${posScale.toFixed(4)});"></div>
             <div class="coef-bar-neg" data-scale="${negScale.toFixed(4)}" style="transform: scaleX(${negScale.toFixed(4)});"></div>
           </div>
-          <span class="text-right mono" style="font-weight:700; color:${valColor};">
+          <span class="text-right mono" style="font-weight:600; color:${valColor};">
             ${item.coef > 0 ? "+" : ""}${fmtDec(item.coef, isConfigB ? 3 : 4)}
           </span>
         </div>
@@ -922,7 +935,6 @@
     if (animate) animateBarsIn(container);
   }
 
-  // WAAPI clipPath curve wipe (exact RECIPES.md "Programmatic, without a library" pattern)
   function animateSvgCurveReveal(box) {
     if (!box || prefersReducedMotion()) return;
     const curvesLayer = box.querySelector(".svg-curves-layer");
@@ -956,14 +968,15 @@
     });
   }
 
+  // Calibration curve with DIRECT INLINE LABELS (zero boxed legend clutter)
   function drawCalibrationCurve(targetId = "chart-calibration-curve", { animate = true } = {}) {
     const box = document.getElementById(targetId);
     if (!box) return;
 
     const W = 560;
-    const H = 290;
-    const padL = 48;
-    const padR = 24;
+    const H = 285;
+    const padL = 46;
+    const padR = 26;
     const padT = 22;
     const padB = 42;
     const plotW = W - padL - padR;
@@ -984,9 +997,9 @@
         const x = xToPx(t);
         const y = yToPx(t);
         return `
-        <line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="rgba(148,163,184,0.12)" stroke-dasharray="3 3" />
+        <line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--border-subtle)" stroke-width="1" />
         <text x="${padL - 8}" y="${y + 4}" text-anchor="end" fill="var(--text-muted)" font-size="10.5" font-family="var(--font-mono)">${t.toFixed(1)}</text>
-        <text x="${x}" y="${H - 14}" text-anchor="middle" fill="var(--text-muted)" font-size="10.5" font-family="var(--font-mono)">${t.toFixed(1)}</text>
+        <text x="${x}" y="${H - 18}" text-anchor="middle" fill="var(--text-muted)" font-size="10.5" font-family="var(--font-mono)">${t.toFixed(1)}</text>
       `;
       })
       .join("");
@@ -995,7 +1008,7 @@
       .map(
         (p) => `
       <circle class="cal-pt" data-series="Raw (class_weight=balanced)" data-pred="${p.meanPred}" data-actual="${p.fracPos}"
-        cx="${xToPx(p.meanPred)}" cy="${yToPx(p.fracPos)}" r="5.5" fill="var(--accent-rose)" stroke="var(--bg-surface)" stroke-width="1.5" style="cursor:pointer;" />
+        cx="${xToPx(p.meanPred)}" cy="${yToPx(p.fracPos)}" r="5" fill="var(--ink-rust)" stroke="var(--bg-surface)" stroke-width="1.5" style="cursor:pointer;" />
     `
       )
       .join("");
@@ -1004,7 +1017,7 @@
       .map(
         (p) => `
       <circle class="cal-pt" data-series="Terkalibrasi (Platt OOF)" data-pred="${p.meanPred}" data-actual="${p.fracPos}"
-        cx="${xToPx(p.meanPred)}" cy="${yToPx(p.fracPos)}" r="5.5" fill="var(--accent-emerald)" stroke="var(--bg-surface)" stroke-width="1.5" style="cursor:pointer;" />
+        cx="${xToPx(p.meanPred)}" cy="${yToPx(p.fracPos)}" r="5" fill="var(--ink-teal)" stroke="var(--bg-surface)" stroke-width="1.5" style="cursor:pointer;" />
     `
       )
       .join("");
@@ -1012,23 +1025,23 @@
     box.innerHTML = `
       <svg viewBox="0 0 ${W} ${H}" class="chart-svg" role="img" aria-label="Kurva Kalibrasi Platt Scaling">
         ${grid}
+        <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="var(--border-ink)" stroke-width="1.1" />
         <!-- Ideal diagonal -->
-        <line x1="${xToPx(0)}" y1="${yToPx(0)}" x2="${xToPx(1)}" y2="${yToPx(1)}" stroke="var(--text-muted)" stroke-width="1.5" stroke-dasharray="5 5" />
+        <line x1="${xToPx(0)}" y1="${yToPx(0)}" x2="${xToPx(1)}" y2="${yToPx(1)}" stroke="var(--text-muted)" stroke-width="1.2" stroke-dasharray="4 4" />
+        <text x="${xToPx(0.97)}" y="${yToPx(0.95) - 6}" text-anchor="end" fill="var(--text-muted)" font-size="10" font-family="var(--font-mono)">Ideal (y = x)</text>
         <!-- Animated curves layer -->
         <g class="svg-curves-layer">
-          <path d="${toPath(cal.curveRaw)}" fill="none" stroke="var(--accent-rose)" stroke-width="2.4" />
-          <path d="${toPath(cal.curvePlatt)}" fill="none" stroke="var(--accent-emerald)" stroke-width="2.6" />
+          <path d="${toPath(cal.curveRaw)}" fill="none" stroke="var(--ink-rust)" stroke-width="2.2" />
+          <path d="${toPath(cal.curvePlatt)}" fill="none" stroke="var(--ink-teal)" stroke-width="2.5" />
         </g>
         ${rawCircles}
         ${plattCircles}
-        <!-- Legend -->
-        <g transform="translate(${padL + 12}, ${padT + 10})">
-          <rect x="0" y="0" width="225" height="54" rx="6" fill="var(--bg-surface)" stroke="var(--border-subtle)" />
-          <circle cx="14" cy="16" r="4.5" fill="var(--accent-emerald)" />
-          <text x="26" y="20" fill="var(--text-primary)" font-size="11" font-weight="600">Terkalibrasi Platt (Brier 0,102)</text>
-          <circle cx="14" cy="36" r="4.5" fill="var(--accent-rose)" />
-          <text x="26" y="40" fill="var(--text-secondary)" font-size="11">Raw balanced (Brier 0,112)</text>
-        </g>
+        <!-- Direct inline curve labels (Tufte/FT pattern) -->
+        <text x="${xToPx(0.38)}" y="${yToPx(0.64)}" text-anchor="end" fill="var(--ink-teal)" font-size="11" font-weight="600">Terkalibrasi Platt</text>
+        <text x="${xToPx(0.38)}" y="${yToPx(0.64) + 13}" text-anchor="end" fill="var(--text-muted)" font-size="10" font-family="var(--font-mono)">Brier 0,102</text>
+        <text x="${xToPx(0.68)}" y="${yToPx(0.37)}" text-anchor="start" fill="var(--ink-rust)" font-size="11" font-weight="600">Raw balanced</text>
+        <text x="${xToPx(0.68)}" y="${yToPx(0.37) + 13}" text-anchor="start" fill="var(--text-muted)" font-size="10" font-family="var(--font-mono)">Terinflasi (0,344)</text>
+        <text x="${padL + plotW / 2}" y="${H - 2}" text-anchor="middle" fill="var(--text-muted)" font-size="10" font-family="var(--font-mono)">Rata-rata probabilitas prediksi</text>
       </svg>
     `;
 
@@ -1044,8 +1057,8 @@
           `
           <div><strong>${series}</strong></div>
           <div class="mono" style="margin-top:4px;">
-            Rata-rata Prediksi Bin: <strong>${fmtPct(pred * 100, 1)}</strong><br/>
-            Proporsi Sukses Aktual: <strong>${fmtPct(actual * 100, 1)}</strong>
+            Prediksi bin: <strong>${fmtPct(pred * 100, 1)}</strong><br/>
+            Sukses aktual: <strong>${fmtPct(actual * 100, 1)}</strong>
           </div>
         `
         );
@@ -1056,7 +1069,7 @@
   }
 
   /* ========================================================================
-     8. PHASE 6: DECISION LAYER & PRECISION-RECALL TRADE-OFF CURVE
+     8. SECTION 04: PHASE 6 — DECISION LAYER & TRADE-OFF CURVE
      ======================================================================== */
   function renderPhase6Section() {
     const scenGrid = document.getElementById("policy-scenarios-grid");
@@ -1064,52 +1077,35 @@
       scenGrid.innerHTML = DATA.phase6.scenarios
         .map(
           (s) => `
-        <article class="card" style="${s.recommended ? "border-color:var(--accent-emerald);" : ""}">
-          <div class="card-header">
-            <div>
-              <span class="phase-tag">Ambang t = ${fmtDec(s.threshold, 2)}</span>
-              <h4 class="card-title">${s.name}</h4>
-              <p class="card-subtitle">${s.subtitle}</p>
-            </div>
-            <span class="status-pill ${s.recommended ? "pass" : "info"}">Lift ${s.lift}</span>
+        <article class="ruled-trio-item ${s.recommended ? "featured" : ""}">
+          <div style="display:flex; justify-content:space-between; align-items:baseline;">
+            <span class="section-kicker">Ambang t = ${fmtDec(s.threshold, 2)}</span>
+            <span class="mono" style="font-size:0.78rem; font-weight:600; color:var(--ink-teal);">Lift ${s.lift}</span>
           </div>
-
-          <div class="grid-3" style="gap:8px; text-align:center; background:var(--bg-surface-subtle); padding:10px; border-radius:var(--radius-sm);">
-            <div>
-              <div style="font-size:0.7rem; color:var(--text-secondary);">UMKM Lolos</div>
-              <div class="mono" style="font-size:1.05rem; font-weight:800;">${s.selectedCount}/215</div>
-            </div>
-            <div>
-              <div style="font-size:0.7rem; color:var(--text-secondary);">% Sukses (Prec)</div>
-              <div class="mono" style="font-size:1.05rem; font-weight:800; color:var(--accent-emerald);">${s.precisionPct}%</div>
-            </div>
-            <div>
-              <div style="font-size:0.7rem; color:var(--text-secondary);">Tertangkap (Rec)</div>
-              <div class="mono" style="font-size:1.05rem; font-weight:800; color:var(--accent-primary);">${s.recallPct}%</div>
-            </div>
+          <h3 class="panel-title">${s.name}</h3>
+          <div class="mono" style="font-size:0.86rem; color:var(--text-primary); padding:4px 0;">
+            <strong>${s.selectedCount}/215</strong> lolos · <strong style="color:var(--ink-teal);">${s.precisionPct}%</strong> sukses · <strong style="color:var(--ink-cobalt);">${s.recallPct}%</strong> recall
           </div>
-
-          <p class="card-subtitle" style="line-height:1.5;">${s.useCase}</p>
+          <p class="panel-subtitle" style="line-height:1.5;">${s.useCase}</p>
         </article>
       `
         )
         .join("");
     }
 
-    // Policy translation table
     const transBody = document.querySelector("#table-policy-translation tbody");
     if (transBody) {
       transBody.innerHTML = DATA.phase6.scenarios
         .map(
           (s) => `
         <tr class="${s.recommended ? "row-highlight" : ""}">
-          <td><strong>${s.name}</strong></td>
+          <td><strong>${s.name.split(" ")[0]}</strong></td>
           <td class="text-right mono">${fmtDec(s.threshold, 2)}</td>
-          <td class="text-right mono">${s.selectedText}</td>
+          <td class="text-right mono">${s.selectedCount}/215</td>
           <td class="text-right mono"><strong>${s.precisionPct}%</strong></td>
           <td class="text-right mono"><strong>${s.lift}</strong></td>
-          <td class="text-right mono">${s.recallPct}% (${s.tp}/52)</td>
-          <td class="text-right mono">${s.fn} UMKM</td>
+          <td class="text-right mono">${s.recallPct}%</td>
+          <td class="text-right mono">${s.fn}</td>
         </tr>
       `
         )
@@ -1121,16 +1117,17 @@
     observeOnce(tradeoffBox, () => animateSvgCurveReveal(tradeoffBox));
   }
 
+  // Trade-off curve with DIRECT INLINE END-LABELS (Precision vs Recall)
   function drawTradeoffCurve(targetId = "chart-tradeoff-overview", { animate = true } = {}) {
     const box = document.getElementById(targetId);
     if (!box) return;
 
     const W = 640;
-    const H = 300;
-    const padL = 48;
-    const padR = 24;
-    const padT = 24;
-    const padB = 42;
+    const H = 295;
+    const padL = 44;
+    const padR = 76;
+    const padT = 26;
+    const padB = 40;
     const plotW = W - padL - padR;
     const plotH = H - padT - padB;
 
@@ -1138,6 +1135,7 @@
     const yToPx = (pct) => padT + plotH - (pct / 100) * plotH;
 
     const sweep = DATA.phase6.sweep;
+    const last = sweep[sweep.length - 1];
     const precPath = sweep
       .map((r, i) => `${i === 0 ? "M" : "L"}${xToPx(r.threshold).toFixed(1)},${yToPx(r.precision * 100).toFixed(1)}`)
       .join(" ");
@@ -1145,26 +1143,30 @@
       .map((r, i) => `${i === 0 ? "M" : "L"}${xToPx(r.threshold).toFixed(1)},${yToPx(r.recall * 100).toFixed(1)}`)
       .join(" ");
 
-    const yGrid = [20, 40, 60, 80, 100]
+    const yGrid = [0, 25, 50, 75, 100]
       .map((g) => {
         const y = yToPx(g);
         return `
-        <line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="rgba(148,163,184,0.12)" stroke-dasharray="3 3" />
+        <line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--border-subtle)" stroke-width="1" />
         <text x="${padL - 8}" y="${y + 4}" text-anchor="end" fill="var(--text-muted)" font-size="10.5" font-family="var(--font-mono)">${g}%</text>
       `;
       })
       .join("");
 
+    const xTicks = [0.1, 0.25, 0.35, 0.6, 0.8]
+      .map((t) => `<text x="${xToPx(t)}" y="${H - 16}" text-anchor="middle" fill="var(--text-muted)" font-size="10" font-family="var(--font-mono)">${fmtDec(t, 2)}</text>`)
+      .join("");
+
     const scenarioLines = [
-      { t: 0.25, label: "INKLUSIF (0,25)", color: "var(--accent-primary)" },
-      { t: 0.35, label: "SEIMBANG (0,35)", color: "var(--accent-emerald)" },
-      { t: 0.60, label: "KETAT (0,60)", color: "var(--accent-amber)" }
+      { t: 0.25, label: "Inklusif", color: "var(--text-muted)" },
+      { t: 0.35, label: "Seimbang", color: "var(--ink-teal)" },
+      { t: 0.60, label: "Ketat", color: "var(--text-muted)" }
     ]
       .map((s) => {
         const x = xToPx(s.t);
         return `
-        <line x1="${x}" y1="${padT}" x2="${x}" y2="${padT + plotH}" stroke="${s.color}" stroke-width="1.6" stroke-dasharray="5 4" />
-        <text x="${x + 4}" y="${padT + 12}" fill="${s.color}" font-size="10" font-weight="700" font-family="var(--font-mono)">${s.label}</text>
+        <line x1="${x}" y1="${padT}" x2="${x}" y2="${padT + plotH}" stroke="${s.color}" stroke-width="${s.t === 0.35 ? "1.6" : "1"}" stroke-dasharray="4 4" />
+        <text x="${x}" y="${padT - 8}" text-anchor="middle" fill="${s.color}" font-size="10" font-weight="600" font-family="var(--font-mono)">${s.label}</text>
       `;
       })
       .join("");
@@ -1174,8 +1176,8 @@
     const pointsSvg = sweep
       .map(
         (r, idx) => `
-      <circle class="sweep-pt" data-idx="${idx}" cx="${xToPx(r.threshold)}" cy="${yToPx(r.precision * 100)}" r="4.5" fill="var(--accent-primary)" style="cursor:pointer;" />
-      <circle class="sweep-pt" data-idx="${idx}" cx="${xToPx(r.threshold)}" cy="${yToPx(r.recall * 100)}" r="4.5" fill="var(--accent-amber)" style="cursor:pointer;" />
+      <circle class="sweep-pt" data-idx="${idx}" cx="${xToPx(r.threshold)}" cy="${yToPx(r.precision * 100)}" r="4" fill="var(--ink-cobalt)" stroke="var(--bg-surface)" stroke-width="1.2" style="cursor:pointer;" />
+      <circle class="sweep-pt" data-idx="${idx}" cx="${xToPx(r.threshold)}" cy="${yToPx(r.recall * 100)}" r="4" fill="var(--ink-ochre)" stroke="var(--bg-surface)" stroke-width="1.2" style="cursor:pointer;" />
     `
       )
       .join("");
@@ -1183,16 +1185,22 @@
     box.innerHTML = `
       <svg viewBox="0 0 ${W} ${H}" class="chart-svg" role="img" aria-label="Kurva Trade-Off Precision vs Recall">
         ${yGrid}
+        ${xTicks}
         ${scenarioLines}
+        <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="var(--border-ink)" stroke-width="1.1" />
         <!-- Base rate 24.2% -->
-        <line x1="${padL}" y1="${baseRateY}" x2="${W - padR}" y2="${baseRateY}" stroke="var(--accent-rose)" stroke-width="1.5" stroke-dasharray="3 3" />
-        <text x="${W - padR - 6}" y="${baseRateY - 6}" text-anchor="end" fill="var(--accent-rose)" font-size="10.5" font-weight="600">Base Rate Tanpa Seleksi (24,2%)</text>
+        <line x1="${padL}" y1="${baseRateY}" x2="${W - padR}" y2="${baseRateY}" stroke="var(--ink-rust)" stroke-width="1.2" stroke-dasharray="3 3" />
+        <text x="${padL + 6}" y="${baseRateY - 5}" fill="var(--ink-rust)" font-size="10" font-family="var(--font-mono)">Base rate tanpa seleksi (24,2%)</text>
         <!-- Animated curves layer -->
         <g class="svg-curves-layer">
-          <path d="${precPath}" fill="none" stroke="var(--accent-primary)" stroke-width="2.5" />
-          <path d="${recPath}" fill="none" stroke="var(--accent-amber)" stroke-width="2.5" />
+          <path d="${precPath}" fill="none" stroke="var(--ink-cobalt)" stroke-width="2.4" />
+          <path d="${recPath}" fill="none" stroke="var(--ink-ochre)" stroke-width="2.4" />
         </g>
         ${pointsSvg}
+        <!-- Direct inline end-labels (Tufte/FT) -->
+        <text x="${xToPx(last.threshold) + 10}" y="${yToPx(last.precision * 100) + 4}" fill="var(--ink-cobalt)" font-size="11" font-weight="600">Precision</text>
+        <text x="${xToPx(last.threshold) + 10}" y="${yToPx(last.recall * 100) + 4}" fill="var(--ink-ochre)" font-size="11" font-weight="600">Recall</text>
+        <text x="${padL + plotW / 2}" y="${H - 1}" text-anchor="middle" fill="var(--text-muted)" font-size="10" font-family="var(--font-mono)">Ambang probabilitas terkalibrasi (t)</text>
       </svg>
     `;
 
@@ -1205,12 +1213,11 @@
         showTooltip(
           evt,
           `
-          <div><strong>Ambang Probabilitas t = ${fmtDec(r.threshold, 2)}</strong></div>
+          <div><strong>Ambang t = ${fmtDec(r.threshold, 2)}</strong></div>
           <div class="mono" style="margin-top:4px;">
-            UMKM Lolos: <strong>${r.selected} dari 215</strong> (TP=${r.tp}, FP=${r.fp})<br/>
-            Precision (% Sukses): <strong>${fmtPct(r.precision * 100, 1)}</strong><br/>
-            Recall (% Tertangkap): <strong>${fmtPct(r.recall * 100, 1)}</strong><br/>
-            F1-Score: <strong>${fmtDec(r.f1, 3)}</strong> • FN (Dibina): <strong>${r.fn}</strong>
+            Lolos: <strong>${r.selected} / 215</strong> (TP=${r.tp}, FP=${r.fp})<br/>
+            Precision: <strong>${fmtPct(r.precision * 100, 1)}</strong> · Recall: <strong>${fmtPct(r.recall * 100, 1)}</strong><br/>
+            F1: <strong>${fmtDec(r.f1, 3)}</strong> · FN Dibina: <strong>${r.fn}</strong>
           </div>
         `
         );
@@ -1221,43 +1228,29 @@
   }
 
   /* ========================================================================
-     9. PHASE 7 & APPENDIX TABLES + HIDDEN GEM DRAWER TRIGGERS
+     9. SECTION 05 & 06: PHASE 7 BENCHMARK & APPENDICES A/B
      ======================================================================== */
   function renderPhase7AndAppendices() {
-    // Config Benchmark Cards
     const benchGrid = document.getElementById("config-benchmark-cards");
     if (benchGrid) {
       benchGrid.innerHTML = DATA.phase7.configAudit
         .map(
           (c, i) => `
-        <article class="card" style="${i === 0 ? "border-color:var(--accent-primary);" : ""}">
-          <div class="card-header">
-            <span class="phase-tag">${c.numFeatures} Fitur Prediktor</span>
-            <span class="status-pill ${i === 0 ? "pass" : i === 1 ? "info" : "warn"}">${c.role}</span>
+        <article class="ruled-trio-item ${i === 0 ? "featured" : ""}">
+          <div style="display:flex; justify-content:space-between; align-items:baseline;">
+            <span class="section-kicker">${c.numFeatures} fitur · ${c.role}</span>
           </div>
-          <h4 class="card-title">${c.config}</h4>
-          <div class="grid-3" style="gap:8px; background:var(--bg-surface-subtle); padding:10px; border-radius:var(--radius-sm); text-align:center;">
-            <div>
-              <div style="font-size:0.7rem; color:var(--text-secondary);">PR-AUC</div>
-              <div class="mono" style="font-weight:800; color:var(--accent-emerald);">${fmtDec(c.prAucMean, 3)}</div>
-            </div>
-            <div>
-              <div style="font-size:0.7rem; color:var(--text-secondary);">Macro F1</div>
-              <div class="mono" style="font-weight:800;">${fmtDec(c.macroF1, 3)}</div>
-            </div>
-            <div>
-              <div style="font-size:0.7rem; color:var(--text-secondary);">ROC-AUC</div>
-              <div class="mono" style="font-weight:800;">${fmtDec(c.rocAuc, 3)}</div>
-            </div>
+          <h3 class="panel-title">${c.config}</h3>
+          <div class="mono" style="font-size:0.86rem; padding:4px 0;">
+            PR-AUC <strong style="color:var(--ink-teal);">${fmtDec(c.prAucMean, 3)}</strong> · F1 <strong>${fmtDec(c.macroF1, 3)}</strong> · ROC <strong>${fmtDec(c.rocAuc, 3)}</strong>
           </div>
-          <p class="card-subtitle" style="line-height:1.55;">${c.explanation}</p>
+          <p class="panel-subtitle" style="line-height:1.55;">${c.explanation}</p>
         </article>
       `
         )
         .join("");
     }
 
-    // Appendix A overview & full tables
     const firthOverviewBody = document.querySelector("#table-firth-overview tbody");
     const firthFullBody = document.querySelector("#table-firth-full tbody");
 
@@ -1270,7 +1263,7 @@
           <td class="mono"><strong>${r.term}</strong></td>
           <td class="text-right mono">${r.coef > 0 ? "+" : ""}${fmtDec(r.coef, 4)}</td>
           <td class="text-right mono"><strong>${r.or}</strong></td>
-          <td class="text-right mono">[${r.ciLow} – ${r.ciHigh}]</td>
+          <td class="text-right mono">[${r.ciLow}–${r.ciHigh}]</td>
           <td class="text-right mono">${fmtDec(r.pWald, 4)}</td>
         </tr>
       `
@@ -1296,13 +1289,6 @@
         .join("");
     }
 
-    // Tag Audit G-Comp static bars with data-scale for smooth entrance on Audit tab open
-    document.querySelectorAll("#view-audit .gpu-bar-fill").forEach((bar) => {
-      const m = /scaleX\(([^)]+)\)/.exec(bar.getAttribute("style") || "");
-      if (m) bar.setAttribute("data-scale", m[1]);
-    });
-
-    // Appendix B overview table (clickable rows open Hidden Gem Drawer)
     const hgOverviewBody = document.querySelector("#table-hiddengems-overview tbody");
     if (hgOverviewBody) {
       hgOverviewBody.innerHTML = DATA.appendixB.hiddenGems
@@ -1315,7 +1301,7 @@
           <td class="text-right mono">${g.Marketing_Effort}/7</td>
           <td class="text-right mono">${g.Industry_Experience} thn</td>
           <td class="text-right mono">${g.Professional_Advice}/7</td>
-          <td class="text-right mono"><span class="status-pill pass">BRS = ${g.BRS_Strict}</span></td>
+          <td class="text-right mono"><strong style="color:var(--ink-teal);">${g.BRS_Strict}</strong></td>
         </tr>
       `
         )
@@ -1333,26 +1319,22 @@
       });
     }
 
-    // Appendix B cards in Audit view (clickable cards open Hidden Gem Drawer)
     const hgCards = document.getElementById("hidden-gems-cards");
     if (hgCards) {
       hgCards.innerHTML = DATA.appendixB.hiddenGems
         .map(
           (g) => `
-        <article class="card gem-clickable-card" data-gem-id="${g.id}" tabindex="0" role="button" aria-label="Inspeksi strategi Hidden Gem #${g.id}">
-          <div class="card-header">
-            <span class="phase-tag">Entitas ID #${g.id} • Anomaly_Label = -1</span>
-            <span class="status-pill pass">BRS_Strict = ${g.BRS_Strict} (Full = ${g.BRS_Full})</span>
+        <article class="panel gem-clickable-card" data-gem-id="${g.id}" tabindex="0" role="button" aria-label="Inspeksi strategi Hidden Gem #${g.id}">
+          <div style="display:flex; justify-content:space-between; align-items:baseline;">
+            <span class="section-kicker">ID #${g.id} · Anomaly = −1</span>
+            <span class="mono" style="font-size:0.76rem; font-weight:600; color:var(--ink-teal);">BRS ${g.BRS_Strict}/3 (Full ${g.BRS_Full})</span>
           </div>
-          <h4 class="card-title">${g.archetype}</h4>
-          <div class="grid-2" style="gap:8px; font-size:0.78rem; background:var(--bg-surface-subtle); padding:10px; border-radius:var(--radius-sm);">
-            <div>Modal Awal: <strong class="mono">${g.Initial_Capital === 1 ? "Ada (1)" : "Tanpa Modal (0)"}</strong></div>
-            <div>Marketing Effort: <strong class="mono">${g.Marketing_Effort} / 7</strong></div>
-            <div>Pengalaman: <strong class="mono">${g.Industry_Experience} Tahun</strong></div>
-            <div>Prof. Advice: <strong class="mono">${g.Professional_Advice} / 7</strong></div>
+          <h3 class="panel-title">${g.archetype}</h3>
+          <div class="mono" style="font-size:0.78rem; color:var(--text-secondary); padding:8px 0; border-top:1px solid var(--border-subtle); border-bottom:1px solid var(--border-subtle);">
+            Modal: <strong>${g.Initial_Capital}</strong> · Mkt: <strong>${g.Marketing_Effort}/7</strong> · Exp: <strong>${g.Industry_Experience} thn</strong> · Adv: <strong>${g.Professional_Advice}/7</strong>
           </div>
-          <p class="card-subtitle" style="line-height:1.55;">${g.insight}</p>
-          <div style="font-size:0.76rem; font-weight:700; color:var(--accent-primary);">Klik untuk bedah profil &amp; uji di Simulator →</div>
+          <p class="panel-subtitle" style="line-height:1.55;">${g.insight}</p>
+          <span style="font-size:0.78rem; font-weight:600; color:var(--ink-teal);">Inspeksi profil &amp; uji di Simulator →</span>
         </article>
       `
         )
@@ -1370,7 +1352,6 @@
       });
     }
 
-    // Roadmap table
     const roadmapBody = document.querySelector("#table-roadmap tbody");
     if (roadmapBody) {
       roadmapBody.innerHTML = DATA.roadmap
@@ -1380,9 +1361,9 @@
           <td class="mono"><strong>${r.phase}</strong></td>
           <td>
             <strong>${r.title}</strong>
-            <div style="font-size:0.75rem; color:var(--text-secondary); margin-top:2px;">${r.summary}</div>
+            <div style="font-size:0.76rem; color:var(--text-secondary); margin-top:2px;">${r.summary}</div>
           </td>
-          <td class="mono" style="font-size:0.76rem; color:var(--accent-emerald);">${r.keyOutput}</td>
+          <td class="mono" style="font-size:0.75rem; color:var(--ink-teal);">${r.keyOutput}</td>
         </tr>
       `
         )
@@ -1392,10 +1373,6 @@
 
   /* ========================================================================
      10. HIDDEN GEM DETAIL DRAWER / SHEET + DRAG TO DISMISS (RECIPES.md)
-         - 420ms --ease-drawer symmetric enter/exit
-         - Pointer capture, multi-touch guard, over-drag friction, velocity flick > 0.11
-         - Direct sheet.style.transform mutation (never parent CSS var)
-         - Keyboard Escape closes instantly (0ms) per SKILL.md
      ======================================================================== */
   let openGemDrawer = () => {};
   let closeGemDrawer = () => {};
@@ -1411,7 +1388,6 @@
 
     function buildProfileFromGem(gem) {
       const hasCap = gem.Initial_Capital;
-      // Reconstruct consistent 3-pillar profile matching gem.BRS_Strict
       const Business_Plan = 1;
       const Internet_Usage = gem.BRS_Strict - hasCap - Business_Plan >= 1 ? 1 : 0;
       return {
@@ -1436,17 +1412,17 @@
       const simProfile = buildProfileFromGem(gem);
       const score = scoreUMKMProfile(simProfile);
 
-      if (badgeEl) badgeEl.textContent = `Appendix B • Entitas ID #${gem.id} (Anomaly_Label = -1)`;
+      if (badgeEl) badgeEl.textContent = `Appendix B · Entitas ID #${gem.id} (Anomaly_Label = −1)`;
       if (titleEl) titleEl.textContent = gem.archetype;
 
       if (body) {
         body.innerHTML = `
-          <div class="stage-highlight-box" style="border-left:3px solid var(--accent-emerald);">
-            <div><strong>Proyeksi Skor UMKMScorer v1.0:</strong></div>
-            <div style="display:flex; align-items:baseline; justify-content:space-between; margin-top:6px;">
-              <span class="mono" style="font-size:1.6rem; font-weight:800; color:var(--accent-emerald);">${fmtPct(score.calProb * 100, 1)}</span>
-              <span class="status-pill ${score.passSeimbang ? "pass" : "warn"}">
-                ${score.passKetat ? "Lolos Semua Mode" : score.passSeimbang ? "Lolos Mode Seimbang" : "Lolos Inklusif / Pembinaan"}
+          <div class="editorial-note teal">
+            <div style="font-size:0.76rem; color:var(--text-secondary);">Proyeksi Skor UMKMScorer v1.0</div>
+            <div style="display:flex; align-items:baseline; justify-content:space-between; margin-top:4px;">
+              <span class="mono" style="font-size:1.75rem; font-weight:600; color:var(--ink-teal);">${fmtPct(score.calProb * 100, 1)}</span>
+              <span class="state-tag ${score.passSeimbang ? "pass" : "warn"}">
+                ${score.passKetat ? "Lolos semua mode" : score.passSeimbang ? "Lolos Mode Seimbang" : "Mode Inklusif / Pembinaan"}
               </span>
             </div>
           </div>
@@ -1459,31 +1435,34 @@
             </div>
             <div class="gpu-bar-row" style="grid-template-columns:130px 1fr 56px;">
               <span class="gpu-bar-label">Marketing Effort</span>
-              <div class="gpu-bar-track"><div class="gpu-bar-fill" data-scale="${(gem.Marketing_Effort / 7).toFixed(3)}" style="transform:scaleX(${(gem.Marketing_Effort / 7).toFixed(3)});"></div></div>
+              <div class="gpu-bar-track"><div class="gpu-bar-fill cobalt" data-scale="${(gem.Marketing_Effort / 7).toFixed(3)}" style="transform:scaleX(${(gem.Marketing_Effort / 7).toFixed(3)});"></div></div>
               <span class="gpu-bar-val">${gem.Marketing_Effort} / 7</span>
             </div>
             <div class="gpu-bar-row" style="grid-template-columns:130px 1fr 56px;">
               <span class="gpu-bar-label">Prof. Advice</span>
-              <div class="gpu-bar-track"><div class="gpu-bar-fill" data-scale="${(gem.Professional_Advice / 7).toFixed(3)}" style="transform:scaleX(${(gem.Professional_Advice / 7).toFixed(3)});"></div></div>
+              <div class="gpu-bar-track"><div class="gpu-bar-fill cobalt" data-scale="${(gem.Professional_Advice / 7).toFixed(3)}" style="transform:scaleX(${(gem.Professional_Advice / 7).toFixed(3)});"></div></div>
               <span class="gpu-bar-val">${gem.Professional_Advice} / 7</span>
             </div>
             <div class="gpu-bar-row" style="grid-template-columns:130px 1fr 56px;">
               <span class="gpu-bar-label">Industry Exp.</span>
-              <div class="gpu-bar-track"><div class="gpu-bar-fill amber" data-scale="${Math.min(1, gem.Industry_Experience / 10).toFixed(3)}" style="transform:scaleX(${Math.min(1, gem.Industry_Experience / 10).toFixed(3)});"></div></div>
+              <div class="gpu-bar-track"><div class="gpu-bar-fill ochre" data-scale="${Math.min(1, gem.Industry_Experience / 10).toFixed(3)}" style="transform:scaleX(${Math.min(1, gem.Industry_Experience / 10).toFixed(3)});"></div></div>
               <span class="gpu-bar-val">${gem.Industry_Experience} thn</span>
             </div>
           </div>
 
-          <div class="stage-takeaway-box">
-            <strong>Mengapa Diisolasi oleh Isolation Forest?</strong><br/>
+          <div class="editorial-note">
+            <strong>Analisis anomali strategi:</strong><br/>
             ${gem.insight}
           </div>
 
-          <div class="stage-highlight-box" style="font-size:0.78rem; color:var(--text-secondary);">
-            Modal Awal: <strong class="mono" style="color:var(--text-primary);">${gem.Initial_Capital === 1 ? "Tersedia (1)" : "Tanpa Modal Awal (0)"}</strong> •
-            BRS_Full: <strong class="mono" style="color:var(--text-primary);">${gem.BRS_Full} / 4</strong> •
-            Pencatatan Keuangan (FRK): <strong class="mono" style="color:var(--text-primary);">${gem.BRS_Full > gem.BRS_Strict ? "Ada (1)" : "Belum (0)"}</strong>
-          </div>
+          <dl class="meta-dl" style="padding-top:4px;">
+            <dt>Modal Awal</dt>
+            <dd class="mono">${gem.Initial_Capital === 1 ? "Tersedia (1)" : "Tanpa modal awal (0)"}</dd>
+            <dt>BRS_Full</dt>
+            <dd class="mono">${gem.BRS_Full} / 4</dd>
+            <dt>Pencatatan (FRK)</dt>
+            <dd class="mono">${gem.BRS_Full > gem.BRS_Strict ? "Ada (1)" : "Belum ada (0)"}</dd>
+          </dl>
         `;
       }
 
@@ -1521,7 +1500,7 @@
       Object.assign(state.simulator, buildProfileFromGem(gem));
       closeGemDrawer({ instant: false });
       switchTabGlobal("simulator");
-      showToast(`Profil Hidden Gem #${gem.id} (${gem.archetype}) dimuat ke Simulator.`);
+      showToast(`Profil Hidden Gem #${gem.id} dimuat ke Simulator.`);
     });
 
     // Drag-to-Dismiss gesture (RECIPES.md: pointer capture, multi-touch guard, damping, flick velocity > 0.11)
@@ -1536,14 +1515,11 @@
 
     sheet.addEventListener("pointerdown", (e) => {
       if (prefersReducedMotion()) return;
-      // Ignore drags starting on buttons
       if (e.target.closest("button, a, input")) return;
-      // Multi-touch protection (RECIPES.md)
       if (drag.activePointerId !== null) return;
 
       const isBottom = window.innerWidth <= 780;
-      // On mobile only drag from top handle/header area so scrolling body stays smooth
-      if (isBottom && !e.target.closest(".drawer-handle-area, .card-header")) return;
+      if (isBottom && !e.target.closest(".drawer-handle-area, .panel-header")) return;
 
       drag.activePointerId = e.pointerId;
       drag.startX = e.clientX;
@@ -1559,12 +1535,8 @@
     sheet.addEventListener("pointermove", (e) => {
       if (drag.activePointerId !== e.pointerId) return;
       const rawDelta = drag.isBottomSheet ? e.clientY - drag.startY : e.clientX - drag.startX;
-
-      // Damping past boundary (friction, not a wall — RECIPES.md)
       const damped = rawDelta < 0 ? rawDelta * 0.16 : rawDelta;
       drag.delta = rawDelta;
-
-      // Direct transform on the dragged element (never via parent CSS var)
       sheet.style.transform = drag.isBottomSheet
         ? `translateY(${damped.toFixed(1)}px)`
         : `translateX(${damped.toFixed(1)}px)`;
@@ -1587,7 +1559,6 @@
       if (shouldDismiss) {
         closeGemDrawer({ instant: false });
       } else {
-        // Settle cleanly back to open position using --ease-drawer
         sheet.style.transform = "";
       }
     }
@@ -1597,9 +1568,7 @@
   }
 
   /* ========================================================================
-     11. STAGE SHOW (9 INTERACTIVE GUIDED PIPELINE SLIDES)
-         - Clicks: directional blur-masked slide (240ms --ease-out)
-         - Keyboard ArrowLeft/ArrowRight: 0ms instant per SKILL.md rule
+     11. STAGE SHOW (9 GUIDED STAGES — Click: 240ms blur-seam; Keys: 0ms instant)
      ======================================================================== */
   function initStageShow() {
     const stepper = document.getElementById("stage-stepper-dots");
@@ -1619,8 +1588,7 @@
       btn.addEventListener("click", () => {
         const idx = Number(btn.getAttribute("data-stage-idx"));
         if (idx === state.stageIndex) return;
-        const dir = idx > state.stageIndex ? 1 : -1;
-        renderStageShow(idx, { direction: dir, instant: false });
+        renderStageShow(idx, { direction: idx > state.stageIndex ? 1 : -1, instant: false });
       });
     });
 
@@ -1634,7 +1602,7 @@
       renderStageShow(nextIdx, { direction: 1, instant: false });
     });
 
-    // Keyboard shortcut navigation (SKILL.md rule: keyboard-initiated actions get ZERO animation)
+    // Keyboard navigation: 0ms instant per SKILL.md rule
     window.addEventListener("keydown", (e) => {
       if (state.activeTab !== "stageshow") return;
       if (e.target && ["INPUT", "TEXTAREA", "SELECT"].includes(e.target.tagName)) return;
@@ -1653,33 +1621,28 @@
     const item = DATA.stageshow[idx];
     if (!item) return;
 
-    // Update stepper buttons
     document.querySelectorAll("#stage-stepper-dots .stage-dot-btn").forEach((btn, i) => {
       btn.classList.toggle("active", i === idx);
       btn.classList.toggle("completed", i < idx);
     });
 
-    // Update GPU scaleX progress bar
     const prog = document.getElementById("stage-progress-bar");
     if (prog) {
-      const scale = (idx + 1) / DATA.stageshow.length;
-      prog.style.transform = `scaleX(${scale.toFixed(4)})`;
+      prog.style.transform = `scaleX(${((idx + 1) / DATA.stageshow.length).toFixed(4)})`;
     }
 
-    // Update text content
-    document.getElementById("stage-code").textContent = `TAHAP ${item.stage} / ${DATA.stageshow.length} • ${item.code}`;
+    document.getElementById("stage-code").textContent = `TAHAP ${item.stage} / ${DATA.stageshow.length} · ${item.code}`;
     document.getElementById("stage-title").textContent = item.title;
     document.getElementById("stage-headline").textContent = item.headline;
     document.getElementById("stage-narrative").textContent = item.narrative;
-    document.getElementById("stage-metric-box").innerHTML = `<strong>Metrik Kunci:</strong> ${item.metricHighlight}`;
-    document.getElementById("stage-takeaway-box").innerHTML = `<strong>Prinsip Metodologi &amp; Kebijakan:</strong> ${item.takeaway}`;
+    document.getElementById("stage-metric-box").innerHTML = `<strong>Metrik kunci:</strong> ${item.metricHighlight}`;
+    document.getElementById("stage-takeaway-box").innerHTML = `<strong>Prinsip metodologi:</strong> ${item.takeaway}`;
 
     const contentArea = document.getElementById("stageshow-content-area");
     if (!instant && direction !== 0) {
       animateDirectionalSwap(contentArea, direction, { blurSeam: true, instant: false });
     }
 
-    // Render Stage-Specific Interactive Visual Pane
     const pane = document.getElementById("stage-visual-pane");
     if (!pane) return;
 
@@ -1687,14 +1650,14 @@
 
     if (item.chartType === "cleaning-signal") {
       pane.innerHTML = `
-        <div class="card-header">
-          <h4 class="card-title">Audit Filter Biologis &amp; Sinyal Demografi</h4>
-          <span class="status-pill warn">35 Baris Di-drop</span>
+        <div class="panel-header">
+          <h4 class="panel-title">Audit filter biologis &amp; sinyal demografi</h4>
+          <span class="panel-stat-note rust">−35 baris</span>
         </div>
         <div class="gpu-bar-list">
           <div class="gpu-bar-row">
             <span class="gpu-bar-label">Raw Dataset</span>
-            <div class="gpu-bar-track"><div class="gpu-bar-fill" data-scale="1" style="transform:scaleX(1);"></div></div>
+            <div class="gpu-bar-track"><div class="gpu-bar-fill stone" data-scale="1" style="transform:scaleX(1);"></div></div>
             <span class="gpu-bar-val">250 baris</span>
           </div>
           <div class="gpu-bar-row">
@@ -1704,72 +1667,62 @@
           </div>
           <div class="gpu-bar-row">
             <span class="gpu-bar-label">Kasus Sukses (1)</span>
-            <div class="gpu-bar-track"><div class="gpu-bar-fill amber" data-scale="0.2419" style="transform:scaleX(0.2419);"></div></div>
+            <div class="gpu-bar-track"><div class="gpu-bar-fill ochre" data-scale="0.2419" style="transform:scaleX(0.2419);"></div></div>
             <span class="gpu-bar-val">52 (24,2%)</span>
           </div>
           <div class="gpu-bar-row">
             <span class="gpu-bar-label">Ind.Exp (Perm Imp)</span>
-            <div class="gpu-bar-track"><div class="gpu-bar-fill" data-scale="0.767" style="transform:scaleX(0.767);"></div></div>
-            <span class="gpu-bar-val">0,0767 ✓</span>
+            <div class="gpu-bar-track"><div class="gpu-bar-fill cobalt" data-scale="0.767" style="transform:scaleX(0.767);"></div></div>
+            <span class="gpu-bar-val">0,0767</span>
           </div>
           <div class="gpu-bar-row">
             <span class="gpu-bar-label">Age (Perm Imp)</span>
-            <div class="gpu-bar-track"><div class="gpu-bar-fill rose" data-scale="0.03" style="transform:scaleX(0.03);"></div></div>
-            <span class="gpu-bar-val">0,0014 ✕</span>
+            <div class="gpu-bar-track"><div class="gpu-bar-fill rust" data-scale="0.03" style="transform:scaleX(0.03);"></div></div>
+            <span class="gpu-bar-val">0,0014</span>
           </div>
         </div>
-        <div class="stage-highlight-box">
-          Query: <span class="mono">Age - Industry_Experience &gt;= 15 - 3 * Parent_Business_Experience</span>
-        </div>
+        <div class="editorial-note mono">Age − Industry_Experience ≥ 15 − 3 × Parent_Business_Experience</div>
       `;
       if (shouldAnimateCharts) animateBarsIn(pane);
     } else if (item.chartType === "orthogonality-mi") {
       const topMi = DATA.phase1.mutualInformation.slice(0, 6);
       pane.innerHTML = `
-        <div class="card-header">
-          <h4 class="card-title">Ortogonalitas 4 Pilar (VIF ≈ 1,00) &amp; Top Mutual Information</h4>
-          <span class="status-pill pass">Bebas Multikolinearitas</span>
+        <div class="panel-header">
+          <h4 class="panel-title">Ortogonalitas 4 pilar (VIF ≈ 1,00) &amp; Top Mutual Information</h4>
+          <span class="panel-stat-note">VIF maks 1,035</span>
         </div>
         <div class="gpu-bar-list">
           ${topMi
             .map((m) => {
               const sc = (m.mi / 0.1).toFixed(3);
+              const cls = m.feature === "Financial_Record_Keeping" ? "ochre" : "";
               return `
             <div class="gpu-bar-row">
               <span class="gpu-bar-label mono">${m.feature}</span>
-              <div class="gpu-bar-track"><div class="gpu-bar-fill" data-scale="${sc}" style="transform:scaleX(${sc});"></div></div>
+              <div class="gpu-bar-track"><div class="gpu-bar-fill ${cls}" data-scale="${sc}" style="transform:scaleX(${sc});"></div></div>
               <span class="gpu-bar-val">${fmtDec(m.mi, 5)}</span>
             </div>
           `;
             })
             .join("")}
         </div>
-        <div class="stage-highlight-box">
-          VIF 4 Pilar: <span class="mono">Initial_Capital (1,035) • Business_Plan (1,025) • Internet_Usage (1,013) • FRK (1,002)</span>
-        </div>
+        <div class="editorial-note mono">VIF: Initial_Capital 1,035 · Business_Plan 1,025 · Internet_Usage 1,013 · FRK 1,002</div>
       `;
       if (shouldAnimateCharts) animateBarsIn(pane);
     } else if (item.chartType === "brs-architecture") {
       pane.innerHTML = `
-        <div class="card-header">
-          <h4 class="card-title">Pemisahan Indeks Kesiapan Bisnis (Anti-Reverse Causality)</h4>
-          <span class="status-pill pass">BRS_Strict (0–3)</span>
+        <div class="panel-header">
+          <h4 class="panel-title">Pemisahan indeks kesiapan bisnis (anti-reverse causality)</h4>
+          <span class="panel-stat-note">BRS_Strict 0–3</span>
         </div>
         <div class="grid-2" style="gap:12px;">
-          <div class="stage-highlight-box" style="border-left:3px solid var(--accent-emerald);">
+          <div class="editorial-note teal">
             <strong>BRS_Strict (Model Intervensi)</strong>
-            <div class="mono" style="margin-top:6px; font-size:0.78rem;">
-              1. Business_Plan (0/1)<br/>
-              2. Initial_Capital (0/1)<br/>
-              3. Internet_Usage (0/1)
-            </div>
-            <div style="margin-top:8px; font-size:0.76rem; color:var(--accent-emerald);">✓ Murni kapabilitas pra-outcome</div>
+            <div class="mono" style="margin-top:6px; font-size:0.78rem;">1. Business_Plan<br/>2. Initial_Capital<br/>3. Internet_Usage</div>
           </div>
-          <div class="stage-highlight-box" style="border-left:3px solid var(--accent-rose);">
-            <strong>Dieksklusi: Financial_Record_Keeping</strong>
-            <div style="margin-top:6px; font-size:0.78rem; color:var(--text-secondary);">
-              Pencatatan keuangan terstruktur sering kali merupakan <em>akibat</em> dari bisnis yang sudah sukses &amp; berarus kas besar, bukan penyebab awal.
-            </div>
+          <div class="editorial-note rust">
+            <strong>Dieksklusi: FRK</strong>
+            <div style="margin-top:6px; font-size:0.79rem;">Pencatatan keuangan terstruktur sering menjadi <em>akibat</em> bisnis yang sudah sukses, bukan sebab awal.</div>
           </div>
         </div>
         <div class="gpu-bar-list">
@@ -1779,7 +1732,7 @@
               return `
             <div class="gpu-bar-row">
               <span class="gpu-bar-label mono">BRS_Strict = ${b.score}</span>
-              <div class="gpu-bar-track"><div class="gpu-bar-fill" data-scale="${sc}" style="transform:scaleX(${sc});"></div></div>
+              <div class="gpu-bar-track"><div class="gpu-bar-fill ${b.score < 2 ? "stone" : ""}" data-scale="${sc}" style="transform:scaleX(${sc});"></div></div>
               <span class="gpu-bar-val">${b.nObs} UMKM</span>
             </div>
           `;
@@ -1790,18 +1743,18 @@
       if (shouldAnimateCharts) animateBarsIn(pane);
     } else if (item.chartType === "threshold-wilson") {
       pane.innerHTML = `
-        <div class="card-header">
-          <h4 class="card-title">Lompatan Struktural BRS_Strict ≥ 2 (95% Wilson CI)</h4>
-          <span class="status-pill pass">Fisher p = 1,08 × 10⁻¹⁶</span>
+        <div class="panel-header">
+          <h4 class="panel-title">Lompatan struktural BRS_Strict ≥ 2 (Wilson 95% CI)</h4>
+          <span class="panel-stat-note">p = 1,08 × 10⁻¹⁶</span>
         </div>
-        <div class="svg-chart-box" id="stage-chart-brs"></div>
+        <div class="chart-plane" id="stage-chart-brs"></div>
       `;
       drawBrsChart("stage-chart-brs", { animate: shouldAnimateCharts });
     } else if (item.chartType === "l1-importance") {
       pane.innerHTML = `
-        <div class="card-header">
-          <h4 class="card-title">Sparsity L1 Logistic Regression (C = 1,0)</h4>
-          <span class="status-pill pass">Owner_Gender = 0,0000</span>
+        <div class="panel-header">
+          <h4 class="panel-title">Sparsity L1 Logistic Regression (C = 1,0)</h4>
+          <span class="panel-stat-note">Owner_Gender = 0</span>
         </div>
         <div class="gpu-bar-list">
           ${DATA.phase4And5.l1Coefficients
@@ -1811,7 +1764,7 @@
             <div class="gpu-bar-row">
               <span class="gpu-bar-label mono">${c.feature}</span>
               <div class="gpu-bar-track">
-                <div class="gpu-bar-fill ${c.coef <= 0 ? "rose" : ""}" data-scale="${sc}" style="transform:scaleX(${sc});"></div>
+                <div class="gpu-bar-fill ${c.coef < 0 ? "rust" : c.coef === 0 ? "ochre" : ""}" data-scale="${sc}" style="transform:scaleX(${sc});"></div>
               </div>
               <span class="gpu-bar-val">${c.coef > 0 ? "+" : ""}${fmtDec(c.coef, 4)}</span>
             </div>
@@ -1823,56 +1776,56 @@
       if (shouldAnimateCharts) animateBarsIn(pane);
     } else if (item.chartType === "calibration-platt") {
       pane.innerHTML = `
-        <div class="card-header">
-          <h4 class="card-title">Kurva Kalibrasi Platt Out-of-Fold</h4>
-          <span class="status-pill pass">Brier: 0,112 → 0,102</span>
+        <div class="panel-header">
+          <h4 class="panel-title">Kurva kalibrasi Platt Out-of-Fold</h4>
+          <span class="panel-stat-note">Brier 0,112 → 0,102</span>
         </div>
-        <div class="svg-chart-box" id="stage-chart-cal"></div>
+        <div class="chart-plane" id="stage-chart-cal"></div>
       `;
       drawCalibrationCurve("stage-chart-cal", { animate: shouldAnimateCharts });
     } else if (item.chartType === "decision-tradeoff") {
       pane.innerHTML = `
-        <div class="card-header">
-          <h4 class="card-title">Trade-Off Precision vs Recall (3 Skenario Kebijakan)</h4>
-          <span class="status-pill pass">Mode Seimbang: Lift 2,85×</span>
+        <div class="panel-header">
+          <h4 class="panel-title">Trade-off Precision vs Recall (3 skenario kebijakan)</h4>
+          <span class="panel-stat-note">Lift 2,85× @ 0,35</span>
         </div>
-        <div class="svg-chart-box" id="stage-chart-tradeoff"></div>
+        <div class="chart-plane" id="stage-chart-tradeoff"></div>
       `;
       drawTradeoffCurve("stage-chart-tradeoff", { animate: shouldAnimateCharts });
     } else if (item.chartType === "config-benchmark") {
       pane.innerHTML = `
-        <div class="card-header">
-          <h4 class="card-title">Audit 3 Konfigurasi Fitur pada 25 Fold Identik</h4>
-          <span class="status-pill pass">Wilcoxon A vs B: p = 0,002</span>
+        <div class="panel-header">
+          <h4 class="panel-title">Audit 3 konfigurasi fitur pada 25 fold identik</h4>
+          <span class="panel-stat-note">Wilcoxon p = 0,002</span>
         </div>
         <div class="gpu-bar-list">
           ${DATA.phase7.configAudit
             .map(
-              (c) => `
+              (c, i) => `
             <div class="gpu-bar-row">
               <span class="gpu-bar-label">${c.config.split("(")[0]}</span>
-              <div class="gpu-bar-track"><div class="gpu-bar-fill" data-scale="${c.prAucMean}" style="transform:scaleX(${c.prAucMean});"></div></div>
+              <div class="gpu-bar-track"><div class="gpu-bar-fill ${i === 2 ? "ochre" : ""}" data-scale="${c.prAucMean}" style="transform:scaleX(${c.prAucMean});"></div></div>
               <span class="gpu-bar-val">PR ${fmtDec(c.prAucMean, 3)}</span>
             </div>
           `
             )
             .join("")}
         </div>
-        <div class="stage-highlight-box">
-          <strong>Validasi Silang Konfigurasi B:</strong> Penalti L1 di dalam tiap fold secara independen menolkan <span class="mono">Age (0,000)</span> dan <span class="mono">Owner_Gender (0,000)</span>.
+        <div class="editorial-note">
+          <strong>Validasi silang Konfigurasi B:</strong> Penalti L1 di dalam tiap fold secara independen menolkan <span class="mono">Age (0,000)</span> dan <span class="mono">Owner_Gender (0,000)</span>.
         </div>
       `;
       if (shouldAnimateCharts) animateBarsIn(pane);
     } else if (item.chartType === "firth-hiddengems") {
       pane.innerHTML = `
-        <div class="card-header">
-          <h4 class="card-title">G-Computation Firth (+46,8 pp) &amp; 5 Hidden Gems</h4>
-          <span class="status-pill pass">EPV = 8,7 • 1.000 Bootstrap</span>
+        <div class="panel-header">
+          <h4 class="panel-title">G-Computation Firth (+46,8 pp) &amp; 5 Hidden Gems</h4>
+          <span class="panel-stat-note">EPV 8,7 · 1.000 Bootstrap</span>
         </div>
         <div class="gpu-bar-list">
           <div class="gpu-bar-row">
             <span class="gpu-bar-label">P(Sukses | BRS &lt; 2)</span>
-            <div class="gpu-bar-track"><div class="gpu-bar-fill rose" data-scale="0.03" style="transform:scaleX(0.03);"></div></div>
+            <div class="gpu-bar-track"><div class="gpu-bar-fill rust" data-scale="0.03" style="transform:scaleX(0.03);"></div></div>
             <span class="gpu-bar-val">1,5%</span>
           </div>
           <div class="gpu-bar-row">
@@ -1881,8 +1834,8 @@
             <span class="gpu-bar-val">48,3%</span>
           </div>
         </div>
-        <div class="stage-highlight-box">
-          <strong>5 Entitas Hidden Gems (Isolation Forest):</strong> ID <span class="mono">#102, #160, #224, #238, #242</span> — seluruhnya memiliki <span class="mono">BRS_Strict ≥ 2</span> dan mengkompensasi keterbatasan modal/pengalaman lewat pendampingan intensif &amp; pemasaran.
+        <div class="editorial-note">
+          <strong>5 Hidden Gems (Isolation Forest):</strong> ID <span class="mono">#102, #160, #224, #238, #242</span> — seluruhnya menembus <span class="mono">BRS_Strict ≥ 2</span> dan mengkompensasi keterbatasan modal/pengalaman melalui pendampingan ahli dan pemasaran.
         </div>
       `;
       if (shouldAnimateCharts) animateBarsIn(pane);
@@ -1890,7 +1843,7 @@
   }
 
   /* ========================================================================
-     12. SIMULATOR UMKMScorer v1.0 (In-Place Transitions + JS-Measured Accordion)
+     12. SIMULATOR UMKMScorer v1.0 & JS-MEASURED ACCORDION
      ======================================================================== */
   function scoreUMKMProfile(p) {
     const brsStrict = Number(p.Business_Plan) + Number(p.Initial_Capital) + Number(p.Internet_Usage);
@@ -1926,11 +1879,8 @@
       contributions.push({ feature: k, value: vals[k], contrib });
     });
 
-    const rawLogit = linearSum - 3.98;
-    const rawProb = 1 / (1 + Math.exp(-rawLogit));
-
-    const calLogit = 0.79915 * linearSum - 3.1812;
-    const calProb = 1 / (1 + Math.exp(-calLogit));
+    const rawProb = 1 / (1 + Math.exp(-(linearSum - 3.98)));
+    const calProb = 1 / (1 + Math.exp(-(0.79915 * linearSum - 3.1812)));
 
     return {
       brsStrict,
@@ -1944,30 +1894,23 @@
   }
 
   function initSimulator() {
-    // 3 Pilar Toggles
-    const pilarMap = [
+    [
       { id: "pilar-plan", key: "Business_Plan" },
       { id: "pilar-capital", key: "Initial_Capital" },
       { id: "pilar-internet", key: "Internet_Usage" }
-    ];
-
-    pilarMap.forEach((p) => {
-      const btn = document.getElementById(p.id);
-      btn?.addEventListener("click", () => {
+    ].forEach((p) => {
+      document.getElementById(p.id)?.addEventListener("click", () => {
         state.simulator[p.key] = state.simulator[p.key] ? 0 : 1;
         updateSimulator();
       });
     });
 
-    // Sliders
-    const sliders = [
+    [
       { id: "sim-exp", key: "Industry_Experience" },
       { id: "sim-advice", key: "Professional_Advice" },
       { id: "sim-marketing", key: "Marketing_Effort" },
       { id: "sim-edu", key: "Education" }
-    ];
-
-    sliders.forEach((s) => {
+    ].forEach((s) => {
       const el = document.getElementById(s.id);
       el?.addEventListener("input", () => {
         state.simulator[s.key] = Number(el.value);
@@ -1975,7 +1918,6 @@
       });
     });
 
-    // Binary toggles
     document.getElementById("toggle-parent")?.addEventListener("click", () => {
       state.simulator.Parent_Business_Experience = state.simulator.Parent_Business_Experience ? 0 : 1;
       updateSimulator();
@@ -1987,10 +1929,10 @@
     document.getElementById("toggle-gender")?.addEventListener("click", () => {
       state.simulator.Owner_Gender = state.simulator.Owner_Gender ? 0 : 1;
       updateSimulator();
-      showToast("Owner_Gender diubah: Probabilitas tidak berubah (Koefisien L1 = 0,0000 • Fair).");
+      showToast("Owner_Gender diubah: probabilitas tetap sama (koefisien L1 = 0,0000).");
     });
 
-    // JS-Measured Accordion (RECIPES.md: height 200ms --ease-out + opacity 200ms --ease-out)
+    // JS-Measured Accordion (RECIPES.md: height 200ms --ease-out, opacity 200ms --ease-out)
     const accBtn = document.getElementById("btn-toggle-breakdown");
     const accPanel = document.getElementById("sim-breakdown-panel");
     if (accBtn && accPanel) {
@@ -2002,8 +1944,7 @@
 
         if (nextOpen) {
           accPanel.setAttribute("data-open", "true");
-          const targetH = accPanel.scrollHeight;
-          accPanel.style.height = `${targetH}px`;
+          accPanel.style.height = `${accPanel.scrollHeight}px`;
           const onOpenEnd = (e) => {
             if (e.propertyName === "height" && state.breakdownOpen) {
               accPanel.style.height = "auto";
@@ -2016,9 +1957,7 @@
             accPanel.addEventListener("transitionend", onOpenEnd);
           }
         } else {
-          // Measure current height explicitly before collapsing from auto -> 0
           accPanel.style.height = `${accPanel.scrollHeight}px`;
-          // Force reflow so browser reads measured px before transitioning to 0
           void accPanel.offsetHeight;
           accPanel.setAttribute("data-open", "false");
           accPanel.style.height = "0px";
@@ -2026,7 +1965,6 @@
       });
     }
 
-    // Presets
     document.querySelectorAll("[data-preset]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const preset = btn.getAttribute("data-preset");
@@ -2036,32 +1974,32 @@
             Industry_Experience: 8, Professional_Advice: 5, Marketing_Effort: 5,
             Education: 3, Parent_Business_Experience: 1, Partnership: 1, Owner_Gender: 1
           });
-          showToast("Preset UMKM A dimuat: Probabilitas Terkalibrasi 94,0%.");
+          showToast("Preset UMKM A dimuat (probabilitas 94,0%).");
         } else if (preset === "umkm-b") {
           Object.assign(state.simulator, {
             Business_Plan: 1, Initial_Capital: 0, Internet_Usage: 0,
             Industry_Experience: 1, Professional_Advice: 1, Marketing_Effort: 2,
             Education: 2, Parent_Business_Experience: 0, Partnership: 0, Owner_Gender: 0
           });
-          showToast("Preset UMKM B dimuat: Probabilitas Terkalibrasi 0,1% (Jalur Pembinaan).");
+          showToast("Preset UMKM B dimuat (probabilitas 0,1% · jalur pembinaan).");
         } else if (preset === "gem-102") {
           Object.assign(state.simulator, {
             Business_Plan: 1, Initial_Capital: 0, Internet_Usage: 1,
             Industry_Experience: 6, Professional_Advice: 3, Marketing_Effort: 6,
             Education: 3, Parent_Business_Experience: 0, Partnership: 0, Owner_Gender: 1
           });
-          showToast("Preset Hidden Gem #102 (Bootstrapped Disruptor) dimuat.");
+          showToast("Preset Hidden Gem #102 dimuat.");
         } else if (preset === "gem-224") {
           Object.assign(state.simulator, {
             Business_Plan: 1, Initial_Capital: 0, Internet_Usage: 1,
             Industry_Experience: 8, Professional_Advice: 7, Marketing_Effort: 2,
             Education: 3, Parent_Business_Experience: 1, Partnership: 0, Owner_Gender: 1
           });
-          showToast("Preset Hidden Gem #224 (Advisory-Driven Veteran) dimuat.");
+          showToast("Preset Hidden Gem #224 dimuat.");
         }
 
-        document.querySelectorAll("[data-preset]").forEach((b) => b.classList.remove("btn-primary"));
-        btn.classList.add("btn-primary");
+        document.querySelectorAll("[data-preset]").forEach((b) => b.classList.remove("btn-ink"));
+        btn.classList.add("btn-ink");
         updateSimulator();
       });
     });
@@ -2073,12 +2011,11 @@
     const s = state.simulator;
     const res = scoreUMKMProfile(s);
 
-    // Sync controls UI
     const syncPilar = (btnId, stateId, val) => {
       const btn = document.getElementById(btnId);
       const st = document.getElementById(stateId);
       if (btn) btn.setAttribute("aria-pressed", val ? "true" : "false");
-      if (st) st.textContent = val ? "AKTIF (1)" : "BELUM (0)";
+      if (st) st.textContent = val ? "Aktif (1)" : "Belum (0)";
     };
     syncPilar("pilar-plan", "pilar-plan-state", s.Business_Plan);
     syncPilar("pilar-capital", "pilar-capital-state", s.Initial_Capital);
@@ -2086,11 +2023,11 @@
 
     const brsBadge = document.getElementById("sim-brs-badge");
     if (brsBadge) {
-      brsBadge.className = `status-pill ${res.brsStrict >= 2 ? "pass" : "fail"}`;
+      brsBadge.className = `state-tag ${res.brsStrict >= 2 ? "pass" : "fail"}`;
       brsBadge.textContent =
         res.brsStrict >= 2
-          ? `BRS_Strict = ${res.brsStrict} / 3 (Lolos Ambang ≥ 2)`
-          : `BRS_Strict = ${res.brsStrict} / 3 (Di Bawah Ambang < 2)`;
+          ? `BRS_Strict = ${res.brsStrict}/3 (≥ 2)`
+          : `BRS_Strict = ${res.brsStrict}/3 (< 2)`;
     }
 
     const setSlider = (id, valId, val, text) => {
@@ -2110,11 +2047,10 @@
       if (btn) btn.setAttribute("aria-pressed", val ? "true" : "false");
       if (st) st.textContent = label;
     };
-    syncToggle("toggle-parent", "state-parent", s.Parent_Business_Experience, s.Parent_Business_Experience ? "YA (1)" : "TIDAK (0)");
-    syncToggle("toggle-partner", "state-partner", s.Partnership, s.Partnership ? "YA (1)" : "TIDAK (0)");
-    syncToggle("toggle-gender", "state-gender", s.Owner_Gender, `${s.Owner_Gender} (Netral)`);
+    syncToggle("toggle-parent", "state-parent", s.Parent_Business_Experience, s.Parent_Business_Experience ? "Ya (1)" : "Tidak (0)");
+    syncToggle("toggle-partner", "state-partner", s.Partnership, s.Partnership ? "Ya (1)" : "Tidak (0)");
+    syncToggle("toggle-gender", "state-gender", s.Owner_Gender, `${s.Owner_Gender}`);
 
-    // Outputs
     const probEl = document.getElementById("sim-prob-calibrated");
     const rawEl = document.getElementById("sim-prob-raw");
     const liftEl = document.getElementById("sim-prob-lift");
@@ -2125,34 +2061,31 @@
     if (probEl) {
       probEl.textContent = fmtPct(calPct, 1);
       probEl.style.color =
-        res.calProb >= 0.6
-          ? "var(--accent-emerald)"
+        res.calProb >= 0.35
+          ? "var(--ink-teal)"
           : res.calProb >= 0.25
-          ? "var(--accent-primary)"
-          : "var(--accent-rose)";
+          ? "var(--ink-ochre)"
+          : "var(--ink-rust)";
     }
     if (rawEl) rawEl.textContent = fmtPct(res.rawProb * 100, 1);
-    if (liftEl) liftEl.textContent = `${fmtDec(res.calProb / 0.2419, 2)}×`;
+    if (liftEl) liftEl.textContent = `Lift ${fmtDec(res.calProb / 0.2419, 2)}×`;
     if (barEl) {
+      barEl.classList.toggle("rust", res.calProb < 0.25);
+      barEl.classList.toggle("ochre", res.calProb >= 0.25 && res.calProb < 0.35);
       barEl.style.transform = `scaleX(${Math.max(0.01, Math.min(1, res.calProb)).toFixed(4)})`;
     }
     if (tierEl) {
       if (res.passKetat) {
-        tierEl.className = "status-pill pass";
-        tierEl.textContent = "Lolos Semua Mode (Siap Kontrak Kritis)";
+        tierEl.textContent = "Lolos semua mode · prioritas kontrak suplai kritis";
       } else if (res.passSeimbang) {
-        tierEl.className = "status-pill pass";
-        tierEl.textContent = "Lolos Mode Seimbang (Rekomendasi MBG)";
+        tierEl.textContent = "Lolos Mode Seimbang · rekomendasi mitra MBG";
       } else if (res.passInklusif) {
-        tierEl.className = "status-pill warn";
-        tierEl.textContent = "Lolos Mode Inklusif (Didampingi)";
+        tierEl.textContent = "Lolos Mode Inklusif · disarankan pendampingan";
       } else {
-        tierEl.className = "status-pill fail";
-        tierEl.textContent = "Masuk Jalur Pembinaan Pra-Seleksi";
+        tierEl.textContent = "Belum lolos · diarahkan ke jalur pembinaan pra-seleksi";
       }
     }
 
-    // In-place Verdict Box state transitions (never destroys DOM while dragging sliders)
     const updateVerdict = (boxId, statusId, passed) => {
       const box = document.getElementById(boxId);
       const st = document.getElementById(statusId);
@@ -2160,13 +2093,12 @@
         box.classList.toggle("passed", passed);
         box.classList.toggle("failed", !passed);
       }
-      if (st) st.textContent = passed ? "✓ LOLOS SELEKSI" : "✕ JALUR BINA";
+      if (st) st.textContent = passed ? "LOLOS" : "JALUR BINA";
     };
     updateVerdict("verdict-inklusif", "verdict-inklusif-status", res.passInklusif);
     updateVerdict("verdict-seimbang", "verdict-seimbang-status", res.passSeimbang);
     updateVerdict("verdict-ketat", "verdict-ketat-status", res.passKetat);
 
-    // Live Feature Log-Odds Contribution Breakdown inside Accordion (in-place scaleX updates!)
     const breakdownList = document.getElementById("sim-breakdown-list");
     if (breakdownList) {
       const maxAbs = 5.5;
@@ -2176,11 +2108,11 @@
           .map(
             (c) => `
           <div class="contrib-row" data-contrib-feat="${c.feature}">
-            <span class="mono" style="font-weight:600; color:var(--text-secondary); overflow:hidden; text-overflow:ellipsis;">${c.feature}</span>
-            <div class="gpu-bar-track" style="height:8px;">
+            <span class="mono" style="color:var(--text-secondary); overflow:hidden; text-overflow:ellipsis;">${c.feature}</span>
+            <div class="gpu-bar-track" style="height:7px;">
               <div class="gpu-bar-fill" data-contrib-bar="${c.feature}" style="transform:scaleX(0.02);"></div>
             </div>
-            <span class="text-right mono" data-contrib-val="${c.feature}" style="font-weight:700;">0,00</span>
+            <span class="text-right mono" data-contrib-val="${c.feature}" style="font-weight:600;">0,00</span>
           </div>
         `
           )
@@ -2192,51 +2124,53 @@
         const val = breakdownList.querySelector(`[data-contrib-val="${c.feature}"]`);
         const scale = Math.max(0.015, Math.min(1, Math.abs(c.contrib) / maxAbs));
         if (bar) {
-          bar.classList.toggle("rose", c.contrib < -0.0001);
-          bar.classList.toggle("muted", Math.abs(c.contrib) <= 0.0001);
+          bar.classList.toggle("rust", c.contrib < -0.0001);
+          bar.classList.toggle("stone", Math.abs(c.contrib) <= 0.0001);
           bar.style.transform = `scaleX(${scale.toFixed(4)})`;
         }
         if (val) {
           val.textContent = `${c.contrib > 0 ? "+" : ""}${fmtDec(c.contrib, 2)}`;
           val.style.color =
             Math.abs(c.contrib) <= 0.0001
-              ? "var(--accent-amber)"
+              ? "var(--ink-ochre)"
               : c.contrib > 0
-              ? "var(--accent-emerald)"
-              : "var(--accent-rose)";
+              ? "var(--ink-teal)"
+              : "var(--ink-rust)";
         }
       });
     }
 
-    // Coaching / Policy recommendation
     const coachingEl = document.getElementById("sim-coaching-box");
     if (coachingEl) {
       const missingPillars = [];
-      if (!s.Business_Plan) missingPillars.push("penyusunan Rencana Bisnis (Business_Plan)");
-      if (!s.Initial_Capital) missingPillars.push("akses Modal Kerja Awal (Initial_Capital)");
-      if (!s.Internet_Usage) missingPillars.push("digitalisasi pengadaan/pemasaran (Internet_Usage)");
+      if (!s.Business_Plan) missingPillars.push("rencana bisnis (Business_Plan)");
+      if (!s.Initial_Capital) missingPillars.push("modal kerja awal (Initial_Capital)");
+      if (!s.Internet_Usage) missingPillars.push("adopsi digital (Internet_Usage)");
 
       if (res.brsStrict < 2) {
+        coachingEl.className = "editorial-note rust";
         coachingEl.innerHTML = `
-          <strong>Rekomendasi Tindakan (Peringatan Threshold Effect):</strong><br/>
-          Pendaftar saat ini berada di zona <span class="mono">BRS_Strict = ${res.brsStrict} (&lt; 2)</span>. Sesuai temuan Phase 3.1, memberikan kontrak atau bantuan parsial pada titik ini memiliki risiko kegagalan &gt;98%. <strong>Jangan ditolak permanen:</strong> masukkan ke batch inkubasi untuk melengkapi ${missingPillars.join(" dan ")} hingga mencapai minimal <span class="mono">BRS_Strict ≥ 2</span>, lalu lakukan skoring ulang.
+          <strong>Jalur pembinaan wajib (BRS_Strict = ${res.brsStrict} &lt; 2):</strong>
+          Memberikan kontrak pada zona ini berisiko gagal &gt;98%. Arahkan pendaftar ke inkubasi untuk melengkapi ${missingPillars.join(" dan ")} hingga menembus minimal <span class="mono">BRS_Strict ≥ 2</span>, lalu skor ulang.
         `;
       } else if (!res.passSeimbang) {
+        coachingEl.className = "editorial-note";
         coachingEl.innerHTML = `
-          <strong>Rekomendasi Tindakan (Penguatan Operasional):</strong><br/>
-          Pendaftar sudah memenuhi gerbang fundamental (<span class="mono">BRS_Strict = ${res.brsStrict} ≥ 2</span>), namun skor probabilitas terkalibrasi (${fmtPct(calPct, 1)}) masih di bawah ambang Mode Seimbang (35,0%). Rekomendasikan peningkatan intensitas <strong>Pendampingan Profesional (Professional_Advice)</strong> dan <strong>Usaha Pemasaran</strong> (sebagaimana pola sukses <em>Hidden Gems</em> #224 dan #238).
+          <strong>Penguatan operasional diperlukan:</strong>
+          Pendaftar telah melewati ambang fundamental (<span class="mono">BRS_Strict = ${res.brsStrict}</span>), tetapi probabilitas (${fmtPct(calPct, 1)}) masih di bawah Mode Seimbang (35%). Prioritaskan pendampingan ahli dan intensitas pemasaran.
         `;
       } else {
+        coachingEl.className = "editorial-note teal";
         coachingEl.innerHTML = `
-          <strong>Rekomendasi Tindakan (Siap Kontrak Mitra MBG):</strong><br/>
-          Pendaftar telah melampaui ambang fundamental (<span class="mono">BRS_Strict = ${res.brsStrict}</span>) dan lolos seleksi Mode Seimbang dengan probabilitas terkalibrasi <strong>${fmtPct(calPct, 1)}</strong>. Layak diprioritaskan ke tahap verifikasi lapangan &amp; audit higienitas dapur MBG.
+          <strong>Siap tahap verifikasi mitra MBG:</strong>
+          Pendaftar melampaui ambang fundamental (<span class="mono">BRS_Strict = ${res.brsStrict}</span>) dan lolos Mode Seimbang dengan probabilitas terkalibrasi <strong>${fmtPct(calPct, 1)}</strong>. Lanjutkan ke verifikasi lapangan dan higienitas dapur.
         `;
       }
     }
   }
 
   /* ========================================================================
-     13. BAYESIAN THRESHOLD SWEEP & COST RATIO CALCULATOR (In-Place Matrix)
+     13. BAYESIAN THRESHOLD SWEEP & CONFUSION MATRIX (In-Place Updates)
      ======================================================================== */
   function initDecisionCalculator() {
     const tSlider = document.getElementById("sweep-threshold-slider");
@@ -2264,24 +2198,20 @@
     document.getElementById("val-cost-fn").textContent = fmtDec(costFn, 1);
 
     const tBayes = costFp / (costFp + costFn);
-
     const rows = DATA.phase6.sweep.map((r) => ({
       ...r,
       dynamicCost: (costFp * r.fp + costFn * r.fn) / DATA.phase6.totalN
     }));
 
     const minCostRow = rows.reduce((best, cur) => (cur.dynamicCost < best.dynamicCost ? cur : best), rows[0]);
-    const activeRow =
-      rows.find((r) => Math.abs(r.threshold - threshold) < 0.01) || rows[6];
+    const activeRow = rows.find((r) => Math.abs(r.threshold - threshold) < 0.01) || rows[6];
 
     const readout = document.getElementById("bayes-optimal-readout");
     if (readout) {
       readout.innerHTML = `
-        <div>
-          <strong>Ambang Teoretis Bayesian:</strong> <span class="mono">t* = Cost_FP / (Cost_FP + Cost_FN) = ${fmtDec(tBayes, 2)}</span> •
-          <strong>Ambang Minimum Empiris pada Rasio ${fmtDec(costFp, 1)}:${fmtDec(costFn, 1)}:</strong>
-          <span class="mono" style="color:var(--accent-emerald);">t = ${fmtDec(minCostRow.threshold, 2)} (Expected Cost = ${fmtDec(minCostRow.dynamicCost, 4)})</span>
-        </div>
+        <strong>Ambang Teoretis Bayesian:</strong> <span class="mono">t* = ${fmtDec(tBayes, 2)}</span> ·
+        <strong>Biaya minimum empiris (rasio ${fmtDec(costFp, 1)}:${fmtDec(costFn, 1)}):</strong>
+        <span class="mono" style="color:var(--ink-teal); font-weight:600;">t = ${fmtDec(minCostRow.threshold, 2)} (Cost ${fmtDec(minCostRow.dynamicCost, 4)})</span>
       `;
     }
 
@@ -2294,8 +2224,7 @@
           return `
           <tr class="${isSelected ? "row-highlight" : ""}" data-t="${r.threshold}" style="cursor:pointer;">
             <td class="mono">
-              <strong>${fmtDec(r.threshold, 2)}</strong>
-              ${isMinCost ? '<span class="status-pill pass" style="margin-left:4px;">Min Cost</span>' : ""}
+              <strong>${fmtDec(r.threshold, 2)}</strong>${isMinCost ? ' <span class="state-tag pass">· Min</span>' : ""}
             </td>
             <td class="text-right num">${r.selected}</td>
             <td class="text-right num">${r.tp}</td>
@@ -2321,66 +2250,77 @@
       });
     }
 
-    // Confusion Matrix Card (built once, updated in-place to avoid flicker during slider drag)
     const cmCard = document.getElementById("confusion-matrix-card");
     if (cmCard) {
       const lift = (activeRow.precision / DATA.phase6.baseRate).toFixed(2).replace(".", ",");
       if (!state.cmInitialized) {
         state.cmInitialized = true;
         cmCard.innerHTML = `
-          <div class="card-header">
+          <div class="panel-header">
             <div>
-              <span class="phase-tag">Confusion Matrix &amp; Dampak Program</span>
-              <h4 class="card-title" id="cm-title"></h4>
+              <h3 class="panel-title" id="cm-title"></h3>
+              <p class="panel-subtitle">Proyeksi Confusion Matrix pada 215 UMKM (52 layak / 163 belum layak)</p>
             </div>
-            <span class="status-pill pass" id="cm-lift-pill"></span>
+            <span class="panel-stat-note" id="cm-lift-pill"></span>
           </div>
 
-          <div class="grid-2" style="gap:10px;">
-            <div class="stage-highlight-box" style="border-left:3px solid var(--accent-emerald);">
-              <div style="font-size:0.73rem; color:var(--text-secondary);">True Positive (TP • Sukses Lolos)</div>
-              <div class="mono" id="cm-tp-val" style="font-size:1.35rem; font-weight:800; color:var(--accent-emerald);"></div>
-              <div style="font-size:0.73rem;">Vendor tangguh yang berhasil dikontrak</div>
+          <div class="cm-grid-2x2">
+            <div class="cm-cell" style="background:var(--tint-teal);">
+              <span class="section-kicker">True Positive (TP)</span>
+              <span class="cm-cell-val" id="cm-tp-val" style="color:var(--ink-teal);"></span>
+              <span style="font-size:0.74rem; color:var(--text-secondary);">Vendor sukses yang lolos seleksi</span>
             </div>
-            <div class="stage-highlight-box" style="border-left:3px solid var(--accent-rose);">
-              <div style="font-size:0.73rem; color:var(--text-secondary);">False Positive (FP • Risiko Disrupsi)</div>
-              <div class="mono" id="cm-fp-val" style="font-size:1.35rem; font-weight:800; color:var(--accent-rose);"></div>
-              <div style="font-size:0.73rem;">Lolos seleksi namun berisiko gagal suplai</div>
+            <div class="cm-cell" style="background:var(--tint-rust);">
+              <span class="section-kicker">False Positive (FP)</span>
+              <span class="cm-cell-val" id="cm-fp-val" style="color:var(--ink-rust);"></span>
+              <span style="font-size:0.74rem; color:var(--text-secondary);">Lolos seleksi namun berisiko gagal</span>
             </div>
-            <div class="stage-highlight-box" style="border-left:3px solid var(--accent-amber);">
-              <div style="font-size:0.73rem; color:var(--text-secondary);">False Negative (FN • Masuk Pembinaan)</div>
-              <div class="mono" id="cm-fn-val" style="font-size:1.35rem; font-weight:800; color:var(--accent-amber);"></div>
-              <div style="font-size:0.73rem;">UMKM layak yang diarahkan ke inkubasi</div>
+            <div class="cm-cell">
+              <span class="section-kicker">False Negative (FN)</span>
+              <span class="cm-cell-val" id="cm-fn-val" style="color:var(--ink-ochre);"></span>
+              <span style="font-size:0.74rem; color:var(--text-secondary);">UMKM layak masuk jalur pembinaan</span>
             </div>
-            <div class="stage-highlight-box" style="border-left:3px solid var(--accent-primary);">
-              <div style="font-size:0.73rem; color:var(--text-secondary);">True Negative (TN • Tersaring Tepat)</div>
-              <div class="mono" id="cm-tn-val" style="font-size:1.35rem; font-weight:800; color:var(--accent-primary);"></div>
-              <div style="font-size:0.73rem;">Belum siap kontrak, dibina dari dasar</div>
+            <div class="cm-cell">
+              <span class="section-kicker">True Negative (TN)</span>
+              <span class="cm-cell-val" id="cm-tn-val" style="color:var(--ink-cobalt);"></span>
+              <span style="font-size:0.74rem; color:var(--text-secondary);">Tersaring tepat ke pembinaan dasar</span>
             </div>
           </div>
 
-          <div class="stage-takeaway-box" id="cm-translation-box"></div>
+          <div class="editorial-note teal" id="cm-translation-box"></div>
         `;
       }
 
-      document.getElementById("cm-title").textContent = `Simulasi pada Ambang t = ${fmtDec(activeRow.threshold, 2)}`;
+      document.getElementById("cm-title").textContent = `Simulasi pada ambang t = ${fmtDec(activeRow.threshold, 2)}`;
       document.getElementById("cm-lift-pill").textContent = `Lift ${lift}×`;
       document.getElementById("cm-tp-val").textContent = `${activeRow.tp} UMKM`;
       document.getElementById("cm-fp-val").textContent = `${activeRow.fp} UMKM`;
       document.getElementById("cm-fn-val").textContent = `${activeRow.fn} UMKM`;
       document.getElementById("cm-tn-val").textContent = `${activeRow.tn} UMKM`;
       document.getElementById("cm-translation-box").innerHTML = `
-        <strong>Terjemahan Bahasa Program (t = ${fmtDec(activeRow.threshold, 2)}):</strong><br/>
-        Dari <strong>${activeRow.selected} UMKM</strong> yang lolos seleksi, <strong>${activeRow.tp} UMKM (${fmtPct(activeRow.precision * 100, 1)})</strong> berhasil — menaikkan tingkat keberhasilan sebesar <strong>${lift}×</strong> dibanding tanpa seleksi (24,2%). Model menangkap <strong>${fmtPct(activeRow.recall * 100, 1)}</strong> dari seluruh UMKM layak di populasi.
+        <strong>Dampak program (t = ${fmtDec(activeRow.threshold, 2)}):</strong>
+        Dari <strong>${activeRow.selected} UMKM</strong> yang lolos seleksi, <strong>${activeRow.tp} (${fmtPct(activeRow.precision * 100, 1)})</strong> diproyeksikan sukses — lift <strong>${lift}×</strong> dibanding tanpa seleksi (24,2%) — sambil menangkap <strong>${fmtPct(activeRow.recall * 100, 1)}</strong> UMKM layak.
       `;
     }
   }
 
   /* ========================================================================
-     14. MODEL CARD MODAL & THEME TOGGLE
-         - Clicks: smooth 250ms --ease-out centered scale(0.96)
-         - Keyboard Escape: 0ms instant close per SKILL.md
+     14. MODEL CARD MODAL, DATA EXPORT & THEME TOGGLE
      ======================================================================== */
+  function exportSummaryJson() {
+    const payload = JSON.stringify(DATA, null, 2);
+    const blob = new Blob([payload], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "dsc-larper-umkm-summary.json";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    showToast("Ringkasan data proyek diunduh (dsc-larper-umkm-summary.json).");
+  }
+
   function initModalAndTheme() {
     const modal = document.getElementById("modelcard-modal");
     const body = document.getElementById("modelcard-modal-body");
@@ -2388,30 +2328,30 @@
 
     if (body && mc) {
       body.innerHTML = `
-        <div class="stage-highlight-box">
+        <div class="editorial-note">
           <strong>Identitas &amp; Arsitektur:</strong><br/>
           ${mc.architecture}<br/>
-          Artefak Persistensi: <span class="mono" style="color:var(--accent-emerald);">${mc.artifact}</span>
+          Artefak: <span class="mono" style="color:var(--ink-teal);">${mc.artifact}</span>
         </div>
-        <div class="stage-highlight-box">
+        <div class="editorial-note">
           <strong>Tujuan Penggunaan (Intended Use):</strong><br/>
           ${mc.intendedUse}
         </div>
-        <div class="stage-highlight-box">
+        <div class="editorial-note rust">
           <strong>Di Luar Cakupan (Out-of-Scope):</strong><br/>
           ${mc.outOfScope}
         </div>
-        <div class="stage-highlight-box">
+        <div class="editorial-note">
           <strong>8 Fitur Input Standar:</strong>
-          <ul style="margin-top:6px; padding-left:18px; font-size:0.79rem;">
+          <ul style="margin-top:6px; padding-left:18px; font-size:0.78rem;">
             ${mc.inputs.map((inp) => `<li class="mono">${inp}</li>`).join("")}
           </ul>
         </div>
-        <div class="stage-highlight-box">
+        <div class="editorial-note teal">
           <strong>Audit Fairness &amp; Netralitas Gender:</strong><br/>
           ${mc.fairness}
         </div>
-        <div class="stage-highlight-box">
+        <div class="editorial-note">
           <strong>Pemeliharaan &amp; Validasi Prospektif:</strong><br/>
           ${mc.maintenance}
         </div>
@@ -2435,10 +2375,14 @@
     };
 
     document.getElementById("btn-open-modelcard")?.addEventListener("click", openModal);
+    document.getElementById("btn-footer-modelcard")?.addEventListener("click", openModal);
     document.getElementById("btn-close-modelcard")?.addEventListener("click", () => closeModal({ instant: false }));
     modal?.addEventListener("click", (e) => {
       if (e.target === modal) closeModal({ instant: false });
     });
+
+    document.getElementById("btn-download-json")?.addEventListener("click", exportSummaryJson);
+    document.getElementById("btn-footer-export")?.addEventListener("click", exportSummaryJson);
 
     // Keyboard Escape closes modal or drawer with 0ms delay (SKILL.md rule)
     window.addEventListener("keydown", (e) => {
@@ -2457,23 +2401,26 @@
       const jsonStr = JSON.stringify(DATA.phase7.modelCard, null, 2);
       if (navigator.clipboard) {
         navigator.clipboard.writeText(jsonStr).then(() => {
-          showToast("Spesifikasi Model Card v1.0 berhasil disalin ke clipboard.");
+          showToast("Model Card v1.0 (JSON) disalin ke clipboard.");
         });
       } else {
         showToast("Spesifikasi Model Card v1.0 siap diekspor.");
       }
     });
 
-    // Theme toggle
+    // Theme toggle (Default: light archival paper <-> warm charcoal ink dark mode)
     const themeBtn = document.getElementById("btn-toggle-theme");
     const themeLabel = document.getElementById("theme-label");
+    const iconMoon = document.getElementById("theme-icon-moon");
+    const iconSun = document.getElementById("theme-icon-sun");
+
     themeBtn?.addEventListener("click", () => {
       const root = document.documentElement;
-      const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      const next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
       root.setAttribute("data-theme", next);
-      if (themeLabel) {
-        themeLabel.textContent = next === "dark" ? "☀ Mode Terang" : "🌙 Mode Gelap";
-      }
+      if (themeLabel) themeLabel.textContent = next === "light" ? "Mode Gelap" : "Mode Kertas";
+      if (iconMoon) iconMoon.style.display = next === "light" ? "block" : "none";
+      if (iconSun) iconSun.style.display = next === "dark" ? "block" : "none";
     });
   }
 
@@ -2481,7 +2428,7 @@
      INITIALIZATION
      ======================================================================== */
   document.addEventListener("DOMContentLoaded", () => {
-    renderKpis();
+    renderLedger();
     renderBrsSection();
     renderPhase1Section();
     renderPhase4And5Section();
