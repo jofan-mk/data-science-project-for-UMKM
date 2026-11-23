@@ -10,6 +10,9 @@
  */
 
 :root {
+  color-scheme: light;
+  interpolate-size: allow-keywords;
+
   /* Emil Kowalski Motion Tokens (from SKILL.md) */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
@@ -59,9 +62,14 @@
   --font-serif: "Newsreader", "Source Serif 4", Georgia, "Times New Roman", serif;
   --font-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "IBM Plex Mono", Consolas, "Courier New", monospace;
+
+  /* Browser UI Theming (browser-ui-theming: accent-color + >=3:1 scrollbar-color, no transition) */
+  accent-color: var(--ink-teal);
+  scrollbar-color: #7c756b #efece6;
 }
 
 [data-theme="dark"] {
+  color-scheme: dark;
   /* Warm Charcoal Editorial Ink (No cyber-navy neon) */
   --bg-canvas: #141311;
   --bg-surface: #1b1916;
@@ -92,6 +100,14 @@
 
   --shadow-overlay: 0 24px 56px -12px rgba(0, 0, 0, 0.72);
   --backdrop-scrim: rgba(10, 9, 8, 0.72);
+
+  accent-color: var(--ink-teal);
+  scrollbar-color: #8f887d #23201c;
+}
+
+::selection {
+  background-color: var(--tint-teal);
+  color: var(--text-primary);
 }
 
 /* Base Reset */
@@ -106,6 +122,7 @@
 html {
   font-family: var(--font-sans);
   font-size: 15px;
+  font-size-adjust: from-font;
   background-color: var(--bg-canvas);
   color: var(--text-primary);
   line-height: 1.55;
@@ -120,6 +137,27 @@ body {
   overflow-x: hidden;
 }
 
+/* Text Layout & Legibility (improve-text-layout-and-legibility) */
+h1,
+h2,
+h3,
+h4,
+.masthead-title,
+.section-title,
+.stage-title,
+.panel-title {
+  text-wrap: balance;
+}
+
+p,
+.masthead-lede,
+.section-subtitle,
+.stage-narrative,
+.editorial-note,
+.footer-quote {
+  text-wrap: pretty;
+}
+
 .num,
 table td,
 .mono {
@@ -128,10 +166,12 @@ table td,
 
 .mono {
   font-family: var(--font-mono);
+  font-size-adjust: from-font;
 }
 
 .serif {
   font-family: var(--font-serif);
+  font-size-adjust: from-font;
 }
 
 /* Monochrome Inline SVG Icon Alignment */
@@ -576,19 +616,28 @@ table td,
 }
 
 /* ==========================================================================
-   RECIPE 3: Stagger a Group Entrance (RECIPES.md)
-   Non-uniform diminishing delays (50ms, 90ms, 120ms, 145ms), 300ms --ease-out
+   RECIPE 3: Stagger a Group Entrance (RECIPES.md + dynamic-sibling-animations)
+   Uses sibling-index() gated with literal time unit in @supports + :nth-child fallback
    ========================================================================== */
 .stagger-item {
+  --stagger-step: 45ms;
   opacity: 0;
   transform: translateY(8px);
   animation: fadeIn 300ms var(--ease-out) forwards;
 }
 
-.stagger-item:nth-child(2) { animation-delay: 50ms; }
-.stagger-item:nth-child(3) { animation-delay: 90ms; }
-.stagger-item:nth-child(4) { animation-delay: 120ms; }
-.stagger-item:nth-child(5) { animation-delay: 145ms; }
+@supports (animation-delay: calc(sibling-index() * 0.1s)) {
+  .stagger-item {
+    animation-delay: calc((sibling-index() - 1) * var(--stagger-step));
+  }
+}
+
+@supports not (animation-delay: calc(sibling-index() * 0.1s)) {
+  .stagger-item:nth-child(2) { animation-delay: 50ms; }
+  .stagger-item:nth-child(3) { animation-delay: 90ms; }
+  .stagger-item:nth-child(4) { animation-delay: 120ms; }
+  .stagger-item:nth-child(5) { animation-delay: 145ms; }
+}
 
 @keyframes fadeIn {
   to {
@@ -602,11 +651,7 @@ table td,
   to { opacity: 1; }
 }
 
-/* View Panels */
-.view-panel {
-  display: none;
-}
-
+/* View Panels: visibility managed via native hidden="until-found" (search-hidden-content) */
 .view-panel.active {
   display: block;
 }
@@ -834,11 +879,81 @@ table td,
 }
 
 /* ==========================================================================
-   TUFTE BOOKTABS DATA TABLES (Flush hairlines, no heavy double box)
+   TUFTE BOOKTABS DATA TABLES (responsive-table + scrollability-affordance-hints)
    ========================================================================== */
 .table-scroll {
+  position: relative;
   width: 100%;
   overflow-x: auto;
+}
+
+.table-scroll:focus-visible {
+  outline: 2px solid var(--ink-cobalt);
+  outline-offset: 2px;
+}
+
+.scroller-vertical {
+  overflow-y: auto;
+  container-type: scroll-state;
+}
+
+.scroller-vertical::before,
+.scroller-vertical::after {
+  content: "";
+  display: block;
+  position: sticky;
+  inset-inline: 0;
+  height: 10px;
+  pointer-events: none;
+  z-index: 3;
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+
+.scroller-vertical::before {
+  inset-block-start: 0;
+  margin-block-end: -10px;
+  box-shadow: inset 0 8px 8px -8px rgba(24, 24, 27, 0.22);
+}
+
+.scroller-vertical::after {
+  inset-block-end: 0;
+  margin-block-start: -10px;
+  box-shadow: inset 0 -8px 8px -8px rgba(24, 24, 27, 0.22);
+}
+
+@container scroll-state(scrollable: block-start) {
+  .scroller-vertical::before {
+    opacity: 1;
+  }
+}
+
+@container scroll-state(scrollable: block-end) {
+  .scroller-vertical::after {
+    opacity: 1;
+  }
+}
+
+@supports not (container-type: scroll-state) {
+  @supports (animation-timeline: scroll()) {
+    .scroller-vertical::before,
+    .scroller-vertical::after {
+      animation: scroll-shadow-reveal linear both;
+      animation-timeline: scroll();
+    }
+    .scroller-vertical::before {
+      animation-range: 0px 20px;
+    }
+    .scroller-vertical::after {
+      animation-direction: reverse;
+      animation-range: calc(100% - 20px) 100%;
+    }
+  }
+}
+
+@keyframes scroll-shadow-reveal {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 .data-table {
@@ -867,18 +982,28 @@ table td,
   border-bottom: 1px solid var(--border-strong);
   background: var(--bg-surface);
   position: sticky;
-  top: 0;
+  inset-block-start: 0;
+  z-index: 2;
+}
+
+.data-table tbody td:first-child {
+  position: sticky;
+  inset-inline-start: 0;
+  background: var(--bg-surface);
+  z-index: 1;
 }
 
 .data-table tbody tr:last-child td {
   border-bottom: none;
 }
 
-.data-table tr.row-highlight {
+.data-table tr.row-highlight,
+.data-table tr.row-highlight td:first-child {
   background: var(--tint-teal);
 }
 
-.data-table tr.row-zero {
+.data-table tr.row-zero,
+.data-table tr.row-zero td:first-child {
   background: var(--tint-rust);
 }
 
@@ -1411,7 +1536,8 @@ input[type="range"] {
 }
 
 /* ==========================================================================
-   RECIPE: Accordion / Collapse (RECIPES.md: JS-measured height 200ms --ease-out)
+   RECIPE: Native <details> Accordion (accordion + animate-to-intrinsic-sizes)
+   Uses ::details-content + interpolate-size: allow-keywords + discrete transition
    ========================================================================== */
 .accordion-shell {
   border-top: 1px solid var(--border-subtle);
@@ -1433,7 +1559,13 @@ input[type="range"] {
   font-weight: 600;
   cursor: pointer;
   text-align: left;
+  list-style: none;
+  user-select: none;
   transition: color 150ms ease;
+}
+
+.accordion-trigger::-webkit-details-marker {
+  display: none;
 }
 
 .accordion-trigger:focus-visible {
@@ -1446,21 +1578,27 @@ input[type="range"] {
   color: var(--text-muted);
 }
 
-.accordion-trigger[aria-expanded="true"] .accordion-chevron {
+.accordion-shell[open] > .accordion-trigger .accordion-chevron {
   transform: rotate(180deg);
 }
 
-.accordion-panel {
-  height: 0;
-  opacity: 0;
-  overflow: hidden;
-  transition:
-    height 200ms var(--ease-out),
-    opacity 200ms var(--ease-out);
+.accordion-shell::details-content {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+  contain: layout;
 }
 
-.accordion-panel[data-open="true"] {
-  opacity: 1;
+.accordion-shell:not([open])::details-content {
+  block-size: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .accordion-shell::details-content {
+    transition-property: block-size, content-visibility;
+    transition-duration: 200ms;
+    transition-timing-function: var(--ease-out);
+    transition-behavior: allow-discrete;
+  }
 }
 
 .accordion-inner {
@@ -1529,33 +1667,75 @@ input[type="range"] {
 }
 
 /* ==========================================================================
-   RECIPE 5: Modal (RECIPES.md: centered, 250ms --ease-out, scale(0.96))
+   RECIPE 5: Native Top-Layer Modal <dialog>
+   (dialog + light-dismiss-a-dialog + prevent-page-scroll-under-modal-dialog + animate-to-from-top-layer)
    ========================================================================== */
-.modal-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 150;
-  background: var(--backdrop-scrim);
-  display: grid;
-  place-items: center;
-  padding: 20px;
-  opacity: 1;
-  transition: opacity 250ms var(--ease-out);
+dialog:modal {
+  overscroll-behavior: contain;
 }
 
-.modal-backdrop[data-hidden="true"] {
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background-color: transparent;
+  transition-property: background-color, display, overlay;
+  transition-duration: 250ms;
+  transition-timing-function: var(--ease-out);
+  transition-behavior: allow-discrete;
+}
+
+:is(.modal-dialog[open], .drawer-dialog[open]):where(:not([data-closing]))::backdrop {
+  background-color: var(--backdrop-scrim);
+
+  @starting-style {
+    background-color: transparent;
+  }
+}
+
+.modal-dialog {
+  margin: auto;
+  padding: 0;
+  border: none;
+  background: transparent;
+  max-width: min(740px, calc(100vw - 40px));
+  width: 100%;
+  max-height: 86vh;
+  color: var(--text-primary);
   opacity: 0;
-  pointer-events: none;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 250ms;
+  transition-timing-function: var(--ease-out);
+  transition-behavior: allow-discrete;
 }
 
-.modal-backdrop[data-instant="true"],
-.modal-backdrop[data-instant="true"] .modal-card {
+.modal-dialog:is([open]):where(:not([data-closing])) {
+  opacity: 1;
+
+  @starting-style {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .modal-dialog {
+    transform: scale(0.96);
+  }
+  .modal-dialog:is([open]):where(:not([data-closing])) {
+    transform: scale(1);
+
+    @starting-style {
+      transform: scale(0.96);
+    }
+  }
+}
+
+.modal-dialog[data-instant="true"],
+.modal-dialog[data-instant="true"]::backdrop {
   transition-duration: 0ms !important;
 }
 
 .modal-card {
   width: 100%;
-  max-width: 740px;
   max-height: 86vh;
   overflow-y: auto;
   background: var(--bg-surface);
@@ -1563,45 +1743,57 @@ input[type="range"] {
   border-radius: var(--radius-sm);
   padding: 28px;
   box-shadow: var(--shadow-overlay);
-  transform-origin: center;
-  opacity: 1;
-  transform: scale(1);
-  transition:
-    opacity 250ms var(--ease-out),
-    transform 250ms var(--ease-out);
-}
-
-.modal-backdrop[data-hidden="true"] .modal-card {
-  opacity: 0;
-  transform: scale(0.96);
 }
 
 /* ==========================================================================
-   RECIPE: Drawer / Sheet + Drag-to-Dismiss (RECIPES.md: 420ms --ease-drawer)
+   RECIPE: Native Top-Layer Drawer <dialog> + Drag-to-Dismiss (420ms --ease-drawer)
    ========================================================================== */
-.drawer-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 160;
-  background: var(--backdrop-scrim);
-  display: flex;
-  justify-content: flex-end;
-  opacity: 1;
-  transition: opacity 250ms var(--ease-out);
-}
-
-.drawer-backdrop[data-hidden="true"] {
+.drawer-dialog {
+  margin: 0 0 0 auto;
+  padding: 0;
+  border: none;
+  background: transparent;
+  width: min(460px, 100vw);
+  max-width: 100vw;
+  height: 100dvh;
+  max-height: 100dvh;
+  color: var(--text-primary);
   opacity: 0;
-  pointer-events: none;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 420ms;
+  transition-timing-function: var(--ease-drawer);
+  transition-behavior: allow-discrete;
 }
 
-.drawer-backdrop[data-instant="true"],
-.drawer-backdrop[data-instant="true"] .drawer-sheet {
+.drawer-dialog:is([open]):where(:not([data-closing])) {
+  opacity: 1;
+
+  @starting-style {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .drawer-dialog {
+    transform: translateX(100%);
+  }
+  .drawer-dialog:is([open]):where(:not([data-closing])) {
+    transform: translateX(0);
+
+    @starting-style {
+      transform: translateX(100%);
+    }
+  }
+}
+
+.drawer-dialog[data-instant="true"],
+.drawer-dialog[data-instant="true"]::backdrop,
+.drawer-dialog[data-instant="true"] .drawer-sheet {
   transition-duration: 0ms !important;
 }
 
 .drawer-sheet {
-  width: min(460px, 100vw);
+  width: 100%;
   height: 100%;
   background: var(--bg-surface);
   border-left: 1px solid var(--border-ink);
@@ -1613,10 +1805,6 @@ input[type="range"] {
   touch-action: pan-y;
   transform: translateX(0);
   transition: transform 420ms var(--ease-drawer);
-}
-
-.drawer-sheet[data-closed="true"] {
-  transform: translateX(100%);
 }
 
 .drawer-sheet[data-dragging="true"] {
@@ -1800,6 +1988,8 @@ input[type="range"] {
   .stage-dot-btn,
   .gem-clickable-card,
   .accordion-chevron,
+  .modal-dialog,
+  .drawer-dialog,
   .modal-card,
   .drawer-sheet,
   .chart-tooltip,
@@ -1808,15 +1998,12 @@ input[type="range"] {
   .sweep-pt {
     transform: none !important;
   }
-  .drawer-sheet[data-closed="true"] {
-    opacity: 0;
-  }
   .tabs-active-copy,
   .gpu-bar-fill,
   .coef-bar-pos,
   .coef-bar-neg,
   .stageshow-progress-fill,
-  .accordion-panel {
+  .accordion-shell::details-content {
     transition-duration: 0ms;
   }
 }
@@ -1887,21 +2074,31 @@ input[type="range"] {
   .coef-row {
     grid-template-columns: 132px 1fr 62px;
   }
-  .drawer-backdrop {
-    align-items: flex-end;
-    justify-content: center;
+  .drawer-dialog {
+    margin: auto 0 0 0;
+    width: 100vw;
+    height: auto;
+    max-height: 86dvh;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .drawer-dialog {
+      transform: translateY(100%);
+    }
+    .drawer-dialog:is([open]):where(:not([data-closing])) {
+      transform: translateY(0);
+
+      @starting-style {
+        transform: translateY(100%);
+      }
+    }
   }
   .drawer-sheet {
     width: 100%;
     height: auto;
-    max-height: 86vh;
+    max-height: 86dvh;
     border-left: none;
     border-top: 1px solid var(--border-ink);
     border-radius: var(--radius-md) var(--radius-md) 0 0;
-    transform: translateY(0);
-  }
-  .drawer-sheet[data-closed="true"] {
-    transform: translateY(100%);
   }
   .drawer-handle-area {
     display: flex;

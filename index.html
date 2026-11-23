@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
   <title>Dari Noise ke Kebijakan — Pipeline Anti-Kebocoran &amp; Threshold Effect Seleksi UMKM (MBG)</title>
   <meta name="description" content="Laporan interaktif dan simulator kebijakan seleksi UMKM berbasis Business Readiness Score (BRS_Strict), L1 Logistic Regression, Kalibrasi Platt OOF, dan Regresi Firth G-Computation." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -178,16 +179,16 @@
 
             <div class="chart-plane" id="chart-brs-threshold"></div>
 
-            <div class="table-scroll">
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Tabel distribusi BRS_Strict">
               <table class="data-table" id="table-brs-stats">
                 <thead>
                   <tr>
-                    <th>Skor BRS_Strict</th>
-                    <th class="text-right">Populasi (n)</th>
-                    <th class="text-right">Sukses</th>
-                    <th class="text-right">Tingkat Sukses</th>
-                    <th class="text-right">Wilson 95% CI</th>
-                    <th>Zona Ambang</th>
+                    <th scope="col">Skor BRS_Strict</th>
+                    <th scope="col" class="text-right">Populasi (n)</th>
+                    <th scope="col" class="text-right">Sukses</th>
+                    <th scope="col" class="text-right">Tingkat Sukses</th>
+                    <th scope="col" class="text-right">Wilson 95% CI</th>
+                    <th scope="col">Zona Ambang</th>
                   </tr>
                 </thead>
                 <tbody></tbody>
@@ -215,14 +216,14 @@
               <p class="panel-subtitle" style="margin-bottom:10px;">
                 Seluruh 6 sel memenuhi ambang minimum (<span class="mono">N_min = 25</span>) sehingga pembacaan interaksi bebas bias sampel tipis.
               </p>
-              <div class="table-scroll">
+              <div class="table-scroll" tabindex="0" role="region" aria-label="Audit kepadatan sel Crosstab 2D Marketing dan Internet">
                 <table class="data-table" id="table-crosstab-2d">
                   <thead>
                     <tr>
-                      <th>Marketing_Binned</th>
-                      <th class="text-right">Offline (0)</th>
-                      <th class="text-right">Online (1)</th>
-                      <th class="text-right">Total</th>
+                      <th scope="col">Marketing_Binned</th>
+                      <th scope="col" class="text-right">Offline (0)</th>
+                      <th scope="col" class="text-right">Online (1)</th>
+                      <th scope="col" class="text-right">Total</th>
                     </tr>
                   </thead>
                   <tbody></tbody>
@@ -272,14 +273,14 @@
               <h4 class="panel-title" style="font-size:0.85rem; margin-bottom:8px;">
                 Mengapa <span class="mono">Age</span> di-drop? (Ambang sinyal Permutation ≥ 0,01)
               </h4>
-              <div class="table-scroll">
+              <div class="table-scroll" tabindex="0" role="region" aria-label="Perbandingan Gini vs Permutation Importance fitur demografi">
                 <table class="data-table" id="table-demographic-signal">
                   <thead>
                     <tr>
-                      <th>Fitur Demografi</th>
-                      <th class="text-right">Gini Imp.</th>
-                      <th class="text-right">Perm. Imp.</th>
-                      <th>Keputusan</th>
+                      <th scope="col">Fitur Demografi</th>
+                      <th scope="col" class="text-right">Gini Imp.</th>
+                      <th scope="col" class="text-right">Perm. Imp.</th>
+                      <th scope="col">Keputusan</th>
                     </tr>
                   </thead>
                   <tbody></tbody>
@@ -291,21 +292,21 @@
               <h4 class="panel-title" style="font-size:0.85rem; margin-bottom:8px;">
                 Sampel acak data bersih (<span class="mono">sample(3, random_state=42)</span>)
               </h4>
-              <div class="table-scroll">
+              <div class="table-scroll" tabindex="0" role="region" aria-label="Sampel acak 3 baris data bersih UMKM">
                 <table class="data-table" id="table-sample-clean">
                   <thead>
                     <tr>
-                      <th>ID</th>
-                      <th class="text-right">Age</th>
-                      <th class="text-right">Edu</th>
-                      <th class="text-right">Cap</th>
-                      <th class="text-right">FRK</th>
-                      <th class="text-right">Net</th>
-                      <th class="text-right">Plan</th>
-                      <th class="text-right">Mkt</th>
-                      <th class="text-right">Exp</th>
-                      <th class="text-right">Adv</th>
-                      <th class="text-right">Suc</th>
+                      <th scope="col">ID</th>
+                      <th scope="col" class="text-right">Age</th>
+                      <th scope="col" class="text-right">Edu</th>
+                      <th scope="col" class="text-right">Cap</th>
+                      <th scope="col" class="text-right">FRK</th>
+                      <th scope="col" class="text-right">Net</th>
+                      <th scope="col" class="text-right">Plan</th>
+                      <th scope="col" class="text-right">Mkt</th>
+                      <th scope="col" class="text-right">Exp</th>
+                      <th scope="col" class="text-right">Adv</th>
+                      <th scope="col" class="text-right">Suc</th>
                     </tr>
                   </thead>
                   <tbody></tbody>
@@ -328,12 +329,12 @@
             <div class="grid-2" style="gap:16px; padding-top:6px;">
               <div>
                 <h4 class="panel-title" style="font-size:0.83rem; margin-bottom:6px;">VIF (dengan intersep)</h4>
-                <div class="table-scroll">
+                <div class="table-scroll" tabindex="0" role="region" aria-label="Tabel Variance Inflation Factor 4 pilar BRS">
                   <table class="data-table" id="table-vif">
                     <thead>
                       <tr>
-                        <th>Pilar</th>
-                        <th class="text-right">VIF</th>
+                        <th scope="col">Pilar</th>
+                        <th scope="col" class="text-right">VIF</th>
                       </tr>
                     </thead>
                     <tbody></tbody>
@@ -343,7 +344,7 @@
 
               <div>
                 <h4 class="panel-title" style="font-size:0.83rem; margin-bottom:6px;">Korelasi Pearson (|r| ≤ 0,151)</h4>
-                <div class="table-scroll">
+                <div class="table-scroll" tabindex="0" role="region" aria-label="Matriks korelasi Pearson antar pilar BRS">
                   <table class="data-table" id="table-corr-matrix">
                     <thead></thead>
                     <tbody></tbody>
@@ -400,15 +401,15 @@
               <h4 class="panel-title" style="font-size:0.85rem; margin-bottom:8px;">
                 Arena Evaluasi: Baseline 25-Fold, GridSearchCV vs Nested CV Jujur
               </h4>
-              <div class="table-scroll">
+              <div class="table-scroll" tabindex="0" role="region" aria-label="Tabel perbandingan evaluasi model Baseline, GridSearchCV, dan Nested CV">
                 <table class="data-table" id="table-model-arena">
                   <thead>
                     <tr>
-                      <th>Model &amp; Tahap</th>
-                      <th class="text-right">PR-AUC</th>
-                      <th class="text-right">Macro F1</th>
-                      <th class="text-right">ROC-AUC</th>
-                      <th>Konfigurasi</th>
+                      <th scope="col">Model &amp; Tahap</th>
+                      <th scope="col" class="text-right">PR-AUC</th>
+                      <th scope="col" class="text-right">Macro F1</th>
+                      <th scope="col" class="text-right">ROC-AUC</th>
+                      <th scope="col">Konfigurasi</th>
                     </tr>
                   </thead>
                   <tbody></tbody>
@@ -430,14 +431,14 @@
 
             <div class="chart-plane" id="chart-calibration-curve"></div>
 
-            <div class="table-scroll">
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Tabel metrik diagnostik kalibrasi probabilitas Platt">
               <table class="data-table" id="table-calibration-metrics">
                 <thead>
                   <tr>
-                    <th>Metrik Diagnostik</th>
-                    <th class="text-right">Raw (balanced)</th>
-                    <th class="text-right">Platt (OOF)</th>
-                    <th>Catatan Audit</th>
+                    <th scope="col">Metrik Diagnostik</th>
+                    <th scope="col" class="text-right">Raw (balanced)</th>
+                    <th scope="col" class="text-right">Platt (OOF)</th>
+                    <th scope="col">Catatan Audit</th>
                   </tr>
                 </thead>
                 <tbody></tbody>
@@ -484,17 +485,17 @@
                 <p class="panel-subtitle">Perbandingan terhadap baseline tanpa seleksi (24,2% sukses)</p>
               </div>
             </div>
-            <div class="table-scroll">
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Tabel terjemahan operasional skenario kebijakan MBG">
               <table class="data-table" id="table-policy-translation">
                 <thead>
                   <tr>
-                    <th>Skenario</th>
-                    <th class="text-right">Ambang</th>
-                    <th class="text-right">Lolos</th>
-                    <th class="text-right">Sukses</th>
-                    <th class="text-right">Lift</th>
-                    <th class="text-right">Recall</th>
-                    <th class="text-right">FN Dibina</th>
+                    <th scope="col">Skenario</th>
+                    <th scope="col" class="text-right">Ambang</th>
+                    <th scope="col" class="text-right">Lolos</th>
+                    <th scope="col" class="text-right">Sukses</th>
+                    <th scope="col" class="text-right">Lift</th>
+                    <th scope="col" class="text-right">Recall</th>
+                    <th scope="col" class="text-right">FN Dibina</th>
                   </tr>
                 </thead>
                 <tbody></tbody>
@@ -548,15 +549,15 @@
               </div>
               <span class="panel-stat-note">p = 5,0 × 10⁻²⁰</span>
             </div>
-            <div class="table-scroll">
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Tabel ringkasan regresi multivariat Firth Appendix A">
               <table class="data-table" id="table-firth-overview">
                 <thead>
                   <tr>
-                    <th>Variabel</th>
-                    <th class="text-right">Koef. (β)</th>
-                    <th class="text-right">OR</th>
-                    <th class="text-right">95% CI OR</th>
-                    <th class="text-right">P-Wald</th>
+                    <th scope="col">Variabel</th>
+                    <th scope="col" class="text-right">Koef. (β)</th>
+                    <th scope="col" class="text-right">OR</th>
+                    <th scope="col" class="text-right">95% CI OR</th>
+                    <th scope="col" class="text-right">P-Wald</th>
                   </tr>
                 </thead>
                 <tbody></tbody>
@@ -572,17 +573,17 @@
               </div>
               <span class="panel-stat-note cobalt">5 / 52 sukses</span>
             </div>
-            <div class="table-scroll">
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Tabel 5 entitas The Hidden Gems Appendix B">
               <table class="data-table" id="table-hiddengems-overview">
                 <thead>
                   <tr>
-                    <th>ID</th>
-                    <th>Persona Strategi</th>
-                    <th class="text-right">Modal</th>
-                    <th class="text-right">Mkt</th>
-                    <th class="text-right">Exp</th>
-                    <th class="text-right">Adv</th>
-                    <th class="text-right">BRS</th>
+                    <th scope="col">ID</th>
+                    <th scope="col">Persona Strategi</th>
+                    <th scope="col" class="text-right">Modal</th>
+                    <th scope="col" class="text-right">Mkt</th>
+                    <th scope="col" class="text-right">Exp</th>
+                    <th scope="col" class="text-right">Adv</th>
+                    <th scope="col" class="text-right">BRS</th>
                   </tr>
                 </thead>
                 <tbody></tbody>
@@ -596,7 +597,7 @@
     <!-- ====================================================================
          VIEW 2: STAGE SHOW (9 INTERACTIVE GUIDED PIPELINE STAGES)
          ==================================================================== -->
-    <div class="view-panel" id="view-stageshow" role="tabpanel" aria-labelledby="tab-btn-stageshow">
+    <div class="view-panel" id="view-stageshow" role="tabpanel" aria-labelledby="tab-btn-stageshow" hidden="until-found">
       <div class="stageshow-shell">
         <div class="stageshow-top">
           <div>
@@ -640,7 +641,7 @@
     <!-- ====================================================================
          VIEW 3: SIMULATOR UMKMScorer v1.0 & BAYESIAN COST CALCULATOR
          ==================================================================== -->
-    <div class="view-panel" id="view-simulator" role="tabpanel" aria-labelledby="tab-btn-simulator">
+    <div class="view-panel" id="view-simulator" role="tabpanel" aria-labelledby="tab-btn-simulator" hidden="until-found">
       <section class="section-block" style="border-top:none; padding-top:0;">
         <div class="section-header">
           <div class="section-title-group">
@@ -813,16 +814,14 @@
               </div>
             </div>
 
-            <!-- RECIPE: Accordion (JS-measured height 200ms --ease-out + opacity) -->
-            <div class="accordion-shell" id="sim-breakdown-accordion">
-              <button type="button" class="accordion-trigger" id="btn-toggle-breakdown" aria-expanded="false" aria-controls="sim-breakdown-panel">
+            <!-- RECIPE: Native <details> Accordion with ::details-content & interpolate-size -->
+            <details class="accordion-shell" id="sim-breakdown-accordion">
+              <summary class="accordion-trigger" id="btn-toggle-breakdown">
                 <span>Bedah kontribusi log-odds L1 per fitur</span>
                 <svg class="ui-icon accordion-chevron" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
-              </button>
-              <div class="accordion-panel" id="sim-breakdown-panel" data-open="false" aria-hidden="true">
-                <div class="accordion-inner" id="sim-breakdown-list"></div>
-              </div>
-            </div>
+              </summary>
+              <div class="accordion-inner" id="sim-breakdown-list"></div>
+            </details>
 
             <div class="editorial-note teal" id="sim-coaching-box"></div>
           </div>
@@ -871,19 +870,19 @@
 
             <div class="editorial-note" id="bayes-optimal-readout"></div>
 
-            <div class="table-scroll" style="max-height:360px;">
+            <div class="table-scroll scroller-vertical" tabindex="0" role="region" aria-label="Tabel lengkap 18 titik ambang seleksi" style="max-height:360px;">
               <table class="data-table" id="table-full-sweep">
                 <thead>
                   <tr>
-                    <th>Ambang</th>
-                    <th class="text-right">Lolos</th>
-                    <th class="text-right">TP</th>
-                    <th class="text-right">FP</th>
-                    <th class="text-right">FN</th>
-                    <th class="text-right">Prec.</th>
-                    <th class="text-right">Recall</th>
-                    <th class="text-right">F1</th>
-                    <th class="text-right">Exp. Cost</th>
+                    <th scope="col">Ambang</th>
+                    <th scope="col" class="text-right">Lolos</th>
+                    <th scope="col" class="text-right">TP</th>
+                    <th scope="col" class="text-right">FP</th>
+                    <th scope="col" class="text-right">FN</th>
+                    <th scope="col" class="text-right">Prec.</th>
+                    <th scope="col" class="text-right">Recall</th>
+                    <th scope="col" class="text-right">F1</th>
+                    <th scope="col" class="text-right">Exp. Cost</th>
                   </tr>
                 </thead>
                 <tbody></tbody>
@@ -899,7 +898,7 @@
     <!-- ====================================================================
          VIEW 4: AUDIT METODOLOGI, FIRTH (APPENDIX A) & HIDDEN GEMS (APPENDIX B)
          ==================================================================== -->
-    <div class="view-panel" id="view-audit" role="tabpanel" aria-labelledby="tab-btn-audit">
+    <div class="view-panel" id="view-audit" role="tabpanel" aria-labelledby="tab-btn-audit" hidden="until-found">
       <section class="section-block" style="border-top:none; padding-top:0;">
         <div class="section-header">
           <div class="section-title-group">
@@ -921,17 +920,17 @@
               <span class="panel-stat-note">EPV = 8,7</span>
             </div>
 
-            <div class="table-scroll">
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Tabel parameter lengkap regresi Firth multivariat">
               <table class="data-table" id="table-firth-full">
                 <thead>
                   <tr>
-                    <th>Parameter</th>
-                    <th class="text-right">Koef. (β)</th>
-                    <th class="text-right">SE</th>
-                    <th class="text-right">OR</th>
-                    <th class="text-right">CI 2,5%</th>
-                    <th class="text-right">CI 97,5%</th>
-                    <th class="text-right">P-Wald</th>
+                    <th scope="col">Parameter</th>
+                    <th scope="col" class="text-right">Koef. (β)</th>
+                    <th scope="col" class="text-right">SE</th>
+                    <th scope="col" class="text-right">OR</th>
+                    <th scope="col" class="text-right">CI 2,5%</th>
+                    <th scope="col" class="text-right">CI 97,5%</th>
+                    <th scope="col" class="text-right">P-Wald</th>
                   </tr>
                 </thead>
                 <tbody></tbody>
@@ -1004,13 +1003,13 @@
                 <p class="panel-subtitle">Ringkasan keluaran setiap tahap di dsc-larper-jofan.ipynb</p>
               </div>
             </div>
-            <div class="table-scroll">
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Tabel peta alur metodologi 8 fase">
               <table class="data-table" id="table-roadmap">
                 <thead>
                   <tr>
-                    <th>Fase</th>
-                    <th>Metodologi</th>
-                    <th>Keluaran Kunci</th>
+                    <th scope="col">Fase</th>
+                    <th scope="col">Metodologi</th>
+                    <th scope="col">Keluaran Kunci</th>
                   </tr>
                 </thead>
                 <tbody></tbody>
@@ -1060,8 +1059,8 @@
     </div>
   </footer>
 
-  <!-- MODAL: MODEL CARD v1.0 (RECIPES.md: centered, 250ms --ease-out, scale(0.96)) -->
-  <div class="modal-backdrop" id="modelcard-modal" data-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modal-title-modelcard">
+  <!-- NATIVE MODAL DIALOG: MODEL CARD v1.0 (dialog + light-dismiss-a-dialog + animate-to-from-top-layer) -->
+  <dialog class="modal-dialog" id="modelcard-modal" closedby="any" aria-labelledby="modal-title-modelcard">
     <div class="modal-card">
       <div class="panel-header" style="margin-bottom:16px;">
         <div>
@@ -1070,7 +1069,7 @@
         </div>
         <div class="header-actions">
           <button type="button" class="btn btn-ink" id="btn-copy-modelcard">Salin JSON</button>
-          <button type="button" class="btn" id="btn-close-modelcard" aria-label="Tutup modal">
+          <button type="button" class="btn" id="btn-close-modelcard" aria-label="Tutup modal" autofocus>
             <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
             <span>Tutup</span>
           </button>
@@ -1078,11 +1077,11 @@
       </div>
       <div id="modelcard-modal-body" style="display:flex; flex-direction:column; gap:12px;"></div>
     </div>
-  </div>
+  </dialog>
 
-  <!-- DRAWER / SHEET: HIDDEN GEM INSPECTOR (RECIPES.md: 420ms --ease-drawer + Drag to Dismiss) -->
-  <div class="drawer-backdrop" id="gem-drawer-backdrop" data-hidden="true" role="dialog" aria-modal="true" aria-labelledby="drawer-title-gem">
-    <aside class="drawer-sheet" id="gem-drawer-sheet" data-closed="true">
+  <!-- NATIVE TOP-LAYER DRAWER DIALOG: HIDDEN GEM INSPECTOR (420ms --ease-drawer + Drag to Dismiss) -->
+  <dialog class="drawer-dialog" id="gem-drawer-backdrop" closedby="any" aria-labelledby="drawer-title-gem">
+    <aside class="drawer-sheet" id="gem-drawer-sheet">
       <div class="drawer-handle-area" id="gem-drawer-drag-handle" title="Tarik untuk menutup">
         <span class="drawer-handle-bar" aria-hidden="true"></span>
       </div>
@@ -1091,7 +1090,7 @@
           <span class="section-kicker" id="drawer-gem-badge">Appendix B · Isolation Forest</span>
           <h3 class="section-title" id="drawer-title-gem" style="font-size:1.3rem;">Profil Strategi Hidden Gem</h3>
         </div>
-        <button type="button" class="btn" id="btn-close-gem-drawer" aria-label="Tutup panel detail">
+        <button type="button" class="btn" id="btn-close-gem-drawer" aria-label="Tutup panel detail" autofocus>
           <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
           <span>Tutup</span>
         </button>
@@ -1104,7 +1103,7 @@
         </button>
       </div>
     </aside>
-  </div>
+  </dialog>
 
   <!-- GPU-COMPOSITED TOOLTIP (RECIPES.md: 125ms --ease-out, scale(0.97), [data-instant]) -->
   <div class="chart-tooltip-pos" id="chart-tooltip-pos" aria-hidden="true">

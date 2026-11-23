@@ -160,7 +160,7 @@
   function bindClipSegmented({ baseId, overlayId, buttonSelector, radius = "4px", isActiveFn, onSelect }) {
     const baseList = document.getElementById(baseId);
     const overlay = document.getElementById(overlayId);
-    if (!baseList || !overlay) return () => {};
+    if (!baseList || !overlay) return () => { };
 
     const btns = Array.from(baseList.querySelectorAll(buttonSelector));
 
@@ -188,7 +188,7 @@
     return updateClip;
   }
 
-  let switchTabGlobal = () => {};
+  let switchTabGlobal = () => { };
 
   function initTabs() {
     const updateMainClip = bindClipSegmented({
@@ -219,7 +219,12 @@
       document.querySelectorAll(".view-panel").forEach((panel) => {
         const isTarget = panel.id === `view-${tabId}`;
         panel.classList.toggle("active", isTarget);
-        if (isTarget) activePanel = panel;
+        if (isTarget) {
+          panel.removeAttribute("hidden");
+          activePanel = panel;
+        } else {
+          panel.setAttribute("hidden", "until-found");
+        }
       });
 
       hideTooltip();
@@ -241,6 +246,16 @@
     }
 
     switchTabGlobal = switchTab;
+
+    // Synchronize active tab when browser Find-in-Page (Ctrl+F) reveals hidden="until-found" panel (search-hidden-content)
+    document.querySelectorAll(".view-panel").forEach((panel) => {
+      panel.addEventListener("beforematch", () => {
+        const matchedTab = panel.id.replace(/^view-/, "");
+        if (TAB_ORDER.includes(matchedTab)) {
+          switchTab(matchedTab);
+        }
+      });
+    });
 
     window.addEventListener("resize", () => {
       clipUpdaters.forEach((fn) => fn());
@@ -548,10 +563,10 @@
     }
 
     const W = 640;
-    const H = 315;
+    const H = 305;
     const padL = 46;
     const padR = 20;
-    const padT = 38;
+    const padT = 30;
     const padB = 42;
     const plotW = W - padL - padR;
     const plotH = H - padT - padB;
@@ -604,9 +619,9 @@
       const threshX = padL + colW * 2;
       barsSvg += `
         <g class="brs-overlay-reveal">
-          <line x1="${threshX}" y1="${padT - 10}" x2="${threshX}" y2="${padT + plotH}" stroke="var(--ink-rust)" stroke-width="1.6" stroke-dasharray="5 4" />
-          <text x="${threshX - 10}" y="${padT + 10}" text-anchor="end" fill="var(--ink-rust)" font-size="11" font-weight="600" font-family="var(--font-sans)">Ambang struktural BRS ≥ 2</text>
-          <text x="${threshX - 10}" y="${padT + 24}" text-anchor="end" fill="var(--text-muted)" font-size="10" font-family="var(--font-mono)">1/103 sukses (&lt;2) → 51/112 sukses (≥2)</text>
+          <line x1="${threshX}" y1="${padT - 8}" x2="${threshX}" y2="${padT + plotH}" stroke="var(--ink-rust)" stroke-width="1.6" stroke-dasharray="5 4" />
+          <text x="${threshX + 10}" y="${padT + 10}" fill="var(--ink-rust)" font-size="11" font-weight="600" font-family="var(--font-sans)">Ambang struktural BRS ≥ 2</text>
+          <text x="${threshX + 10}" y="${padT + 24}" fill="var(--text-muted)" font-size="10" font-family="var(--font-mono)">1/103 sukses (&lt;2) → 51/112 sukses (≥2)</text>
         </g>
       `;
     } else {
@@ -725,8 +740,8 @@
             item.feature === "Financial_Record_Keeping"
               ? "ochre"
               : item.mi < 0.005
-              ? "stone"
-              : "";
+                ? "stone"
+                : "";
           return `
           <div class="gpu-bar-row" title="${item.role}">
             <span class="gpu-bar-label mono">${item.rank}. ${item.feature}</span>
@@ -772,18 +787,18 @@
         <tr>
           <td class="mono"><strong>${cm.shortLabels[i]}</strong></td>
           ${row
-            .map((val, j) => {
-              const bgStyle =
-                i === j
-                  ? "background:var(--bg-recessed); font-weight:600; color:var(--text-muted);"
-                  : Math.abs(val) >= 0.1
-                  ? val > 0
-                    ? "background:var(--tint-teal);"
-                    : "background:var(--tint-rust);"
-                  : "";
-              return `<td class="text-right mono" style="${bgStyle}">${fmtDec(val, 3)}</td>`;
-            })
-            .join("")}
+              .map((val, j) => {
+                const bgStyle =
+                  i === j
+                    ? "background:var(--bg-recessed); font-weight:600; color:var(--text-muted);"
+                    : Math.abs(val) >= 0.1
+                      ? val > 0
+                        ? "background:var(--tint-teal);"
+                        : "background:var(--tint-rust);"
+                      : "";
+                return `<td class="text-right mono" style="${bgStyle}">${fmtDec(val, 3)}</td>`;
+              })
+              .join("")}
         </tr>
       `
         )
@@ -894,10 +909,10 @@
 
     const items = isConfigB
       ? DATA.phase7.configBEmbeddedL1.map((d) => ({
-          feature: d.feature,
-          coef: d.coef,
-          note: d.status
-        }))
+        feature: d.feature,
+        coef: d.coef,
+        note: d.status
+      }))
       : DATA.phase4And5.l1Coefficients;
 
     const maxPos = 3.1;
@@ -911,8 +926,8 @@
         const valColor = isZero
           ? "var(--ink-ochre)"
           : item.coef > 0
-          ? "var(--ink-teal)"
-          : "var(--ink-rust)";
+            ? "var(--ink-teal)"
+            : "var(--ink-rust)";
 
         return `
         <div class="coef-row" title="${item.note || ""}">
@@ -1037,8 +1052,8 @@
         ${rawCircles}
         ${plattCircles}
         <!-- Direct inline curve labels (Tufte/FT pattern) -->
-        <text x="${xToPx(0.38)}" y="${yToPx(0.64)}" text-anchor="end" fill="var(--ink-teal)" font-size="11" font-weight="600">Terkalibrasi Platt</text>
-        <text x="${xToPx(0.38)}" y="${yToPx(0.64) + 13}" text-anchor="end" fill="var(--text-muted)" font-size="10" font-family="var(--font-mono)">Brier 0,102</text>
+        <text x="${xToPx(0.45)}" y="${yToPx(0.55)}" text-anchor="end" fill="var(--ink-teal)" font-size="11" font-weight="600">Terkalibrasi Platt</text>
+        <text x="${xToPx(0.45)}" y="${yToPx(0.55) + 13}" text-anchor="end" fill="var(--text-muted)" font-size="10" font-family="var(--font-mono)">Brier 0,102</text>
         <text x="${xToPx(0.68)}" y="${yToPx(0.37)}" text-anchor="start" fill="var(--ink-rust)" font-size="11" font-weight="600">Raw balanced</text>
         <text x="${xToPx(0.68)}" y="${yToPx(0.37) + 13}" text-anchor="start" fill="var(--text-muted)" font-size="10" font-family="var(--font-mono)">Terinflasi (0,344)</text>
         <text x="${padL + plotW / 2}" y="${H - 2}" text-anchor="middle" fill="var(--text-muted)" font-size="10" font-family="var(--font-mono)">Rata-rata probabilitas prediksi</text>
@@ -1372,10 +1387,100 @@
   }
 
   /* ========================================================================
-     10. HIDDEN GEM DETAIL DRAWER / SHEET + DRAG TO DISMISS (RECIPES.md)
+     10. TOP-LAYER <dialog> HELPERS & HIDDEN GEM DETAIL DRAWER / SHEET
+     (dialog + light-dismiss-a-dialog + animate-to-from-top-layer + RECIPES.md)
      ======================================================================== */
-  let openGemDrawer = () => {};
-  let closeGemDrawer = () => {};
+  let _canTransitionDisplay;
+  function canTransitionDisplay() {
+    if (_canTransitionDisplay !== undefined) return _canTransitionDisplay;
+    const probe = document.createElement("div");
+    probe.style.cssText = "transition: display 1ms allow-discrete; display: block;";
+    document.body.append(probe);
+    probe.getBoundingClientRect();
+    probe.style.display = "none";
+    _canTransitionDisplay = getComputedStyle(probe).display === "block";
+    probe.remove();
+    return _canTransitionDisplay;
+  }
+
+  function supportsTopLayerExit() {
+    return CSS.supports("overlay", "auto") && canTransitionDisplay();
+  }
+
+  function openTopLayerDialog(dialog) {
+    if (!dialog) return;
+    clearTimeout(dialog._closingTimer);
+    delete dialog.dataset.closing;
+    dialog.removeAttribute("data-instant");
+    if (!dialog.open && typeof dialog.showModal === "function") {
+      dialog.showModal();
+    }
+  }
+
+  function closeTopLayerDialog(dialog, { instant = false, durationMs = 260 } = {}) {
+    if (!dialog || !dialog.open) return;
+    clearTimeout(dialog._closingTimer);
+
+    if (instant || prefersReducedMotion() || !supportsTopLayerExit()) {
+      dialog.setAttribute("data-instant", "true");
+      delete dialog.dataset.closing;
+      dialog.close();
+      requestAnimationFrame(() => dialog.removeAttribute("data-instant"));
+      return;
+    }
+
+    dialog.removeAttribute("data-instant");
+    dialog.dataset.closing = "";
+
+    const finishClose = () => {
+      clearTimeout(dialog._closingTimer);
+      delete dialog.dataset.closing;
+      if (dialog.open) dialog.close();
+    };
+
+    const onEnd = (e) => {
+      if (e.target !== dialog) return;
+      dialog.removeEventListener("transitionend", onEnd);
+      finishClose();
+    };
+
+    dialog.addEventListener("transitionend", onEnd);
+    dialog._closingTimer = setTimeout(() => {
+      dialog.removeEventListener("transitionend", onEnd);
+      finishClose();
+    }, durationMs + 60);
+  }
+
+  function bindDialogLightDismissAndCancel(dialog, closeFn) {
+    if (!dialog) return;
+
+    // Keyboard Escape triggers native 'cancel' event -> close with 0ms instant transition (Emil Kowalski rule)
+    dialog.addEventListener("cancel", (e) => {
+      e.preventDefault();
+      closeFn({ instant: true });
+    });
+
+    // Fallback for browsers without declarative closedby="any" (dialog + light-dismiss-a-dialog)
+    if (typeof HTMLDialogElement !== "undefined" && !("closedBy" in HTMLDialogElement.prototype)) {
+      let downOutside = false;
+      const isOutside = (e) => {
+        const r = dialog.getBoundingClientRect();
+        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+      };
+      dialog.addEventListener("pointerdown", (e) => {
+        downOutside = e.target === dialog && isOutside(e);
+      });
+      dialog.addEventListener("pointerup", (e) => {
+        if (downOutside && e.target === dialog && isOutside(e)) {
+          closeFn({ instant: false });
+        }
+        downOutside = false;
+      });
+    }
+  }
+
+  let openGemDrawer = () => { };
+  let closeGemDrawer = () => { };
 
   function initGemDrawer() {
     const backdrop = document.getElementById("gem-drawer-backdrop");
@@ -1466,33 +1571,20 @@
         `;
       }
 
-      backdrop.removeAttribute("data-instant");
       sheet.style.transform = "";
-      backdrop.setAttribute("data-hidden", "false");
+      openTopLayerDialog(backdrop);
       requestAnimationFrame(() => {
-        sheet.setAttribute("data-closed", "false");
         animateBarsIn(body);
       });
     };
 
     closeGemDrawer = ({ instant = false } = {}) => {
-      if (instant) {
-        backdrop.setAttribute("data-instant", "true");
-      } else {
-        backdrop.removeAttribute("data-instant");
-      }
       sheet.style.transform = "";
-      sheet.setAttribute("data-closed", "true");
-      backdrop.setAttribute("data-hidden", "true");
-      if (instant) {
-        requestAnimationFrame(() => backdrop.removeAttribute("data-instant"));
-      }
+      closeTopLayerDialog(backdrop, { instant, durationMs: 420 });
     };
 
     document.getElementById("btn-close-gem-drawer")?.addEventListener("click", () => closeGemDrawer({ instant: false }));
-    backdrop.addEventListener("click", (e) => {
-      if (e.target === backdrop) closeGemDrawer({ instant: false });
-    });
+    bindDialogLightDismissAndCancel(backdrop, closeGemDrawer);
 
     loadBtn?.addEventListener("click", () => {
       const gem = DATA.appendixB.hiddenGems.find((g) => g.id === state.activeGemId);
@@ -1551,7 +1643,7 @@
       sheet.removeAttribute("data-dragging");
       try {
         sheet.releasePointerCapture(e.pointerId);
-      } catch (_) {}
+      } catch (_) { }
 
       const shouldDismiss = drag.delta >= SWIPE_THRESHOLD || velocity > 0.11;
       drag.activePointerId = null;
@@ -1693,18 +1785,18 @@
         </div>
         <div class="gpu-bar-list">
           ${topMi
-            .map((m) => {
-              const sc = (m.mi / 0.1).toFixed(3);
-              const cls = m.feature === "Financial_Record_Keeping" ? "ochre" : "";
-              return `
+          .map((m) => {
+            const sc = (m.mi / 0.1).toFixed(3);
+            const cls = m.feature === "Financial_Record_Keeping" ? "ochre" : "";
+            return `
             <div class="gpu-bar-row">
               <span class="gpu-bar-label mono">${m.feature}</span>
               <div class="gpu-bar-track"><div class="gpu-bar-fill ${cls}" data-scale="${sc}" style="transform:scaleX(${sc});"></div></div>
               <span class="gpu-bar-val">${fmtDec(m.mi, 5)}</span>
             </div>
           `;
-            })
-            .join("")}
+          })
+          .join("")}
         </div>
         <div class="editorial-note mono">VIF: Initial_Capital 1,035 · Business_Plan 1,025 · Internet_Usage 1,013 · FRK 1,002</div>
       `;
@@ -1727,17 +1819,17 @@
         </div>
         <div class="gpu-bar-list">
           ${DATA.phase2And3.brsDistribution
-            .map((b) => {
-              const sc = (b.nObs / 90).toFixed(3);
-              return `
+          .map((b) => {
+            const sc = (b.nObs / 90).toFixed(3);
+            return `
             <div class="gpu-bar-row">
               <span class="gpu-bar-label mono">BRS_Strict = ${b.score}</span>
               <div class="gpu-bar-track"><div class="gpu-bar-fill ${b.score < 2 ? "stone" : ""}" data-scale="${sc}" style="transform:scaleX(${sc});"></div></div>
               <span class="gpu-bar-val">${b.nObs} UMKM</span>
             </div>
           `;
-            })
-            .join("")}
+          })
+          .join("")}
         </div>
       `;
       if (shouldAnimateCharts) animateBarsIn(pane);
@@ -1758,9 +1850,9 @@
         </div>
         <div class="gpu-bar-list">
           ${DATA.phase4And5.l1Coefficients
-            .map((c) => {
-              const sc = Math.max(0.01, Math.abs(c.coef) / 3.1).toFixed(3);
-              return `
+          .map((c) => {
+            const sc = Math.max(0.01, Math.abs(c.coef) / 3.1).toFixed(3);
+            return `
             <div class="gpu-bar-row">
               <span class="gpu-bar-label mono">${c.feature}</span>
               <div class="gpu-bar-track">
@@ -1769,8 +1861,8 @@
               <span class="gpu-bar-val">${c.coef > 0 ? "+" : ""}${fmtDec(c.coef, 4)}</span>
             </div>
           `;
-            })
-            .join("")}
+          })
+          .join("")}
         </div>
       `;
       if (shouldAnimateCharts) animateBarsIn(pane);
@@ -1800,16 +1892,16 @@
         </div>
         <div class="gpu-bar-list">
           ${DATA.phase7.configAudit
-            .map(
-              (c, i) => `
+          .map(
+            (c, i) => `
             <div class="gpu-bar-row">
               <span class="gpu-bar-label">${c.config.split("(")[0]}</span>
               <div class="gpu-bar-track"><div class="gpu-bar-fill ${i === 2 ? "ochre" : ""}" data-scale="${c.prAucMean}" style="transform:scaleX(${c.prAucMean});"></div></div>
               <span class="gpu-bar-val">PR ${fmtDec(c.prAucMean, 3)}</span>
             </div>
           `
-            )
-            .join("")}
+          )
+          .join("")}
         </div>
         <div class="editorial-note">
           <strong>Validasi silang Konfigurasi B:</strong> Penalti L1 di dalam tiap fold secara independen menolkan <span class="mono">Age (0,000)</span> dan <span class="mono">Owner_Gender (0,000)</span>.
@@ -1932,38 +2024,7 @@
       showToast("Owner_Gender diubah: probabilitas tetap sama (koefisien L1 = 0,0000).");
     });
 
-    // JS-Measured Accordion (RECIPES.md: height 200ms --ease-out, opacity 200ms --ease-out)
-    const accBtn = document.getElementById("btn-toggle-breakdown");
-    const accPanel = document.getElementById("sim-breakdown-panel");
-    if (accBtn && accPanel) {
-      accBtn.addEventListener("click", () => {
-        const nextOpen = !state.breakdownOpen;
-        state.breakdownOpen = nextOpen;
-        accBtn.setAttribute("aria-expanded", nextOpen ? "true" : "false");
-        accPanel.setAttribute("aria-hidden", nextOpen ? "false" : "true");
-
-        if (nextOpen) {
-          accPanel.setAttribute("data-open", "true");
-          accPanel.style.height = `${accPanel.scrollHeight}px`;
-          const onOpenEnd = (e) => {
-            if (e.propertyName === "height" && state.breakdownOpen) {
-              accPanel.style.height = "auto";
-              accPanel.removeEventListener("transitionend", onOpenEnd);
-            }
-          };
-          if (prefersReducedMotion()) {
-            accPanel.style.height = "auto";
-          } else {
-            accPanel.addEventListener("transitionend", onOpenEnd);
-          }
-        } else {
-          accPanel.style.height = `${accPanel.scrollHeight}px`;
-          void accPanel.offsetHeight;
-          accPanel.setAttribute("data-open", "false");
-          accPanel.style.height = "0px";
-        }
-      });
-    }
+    // Native <details id="sim-breakdown-accordion"> handles disclosure & ::details-content transition natively
 
     document.querySelectorAll("[data-preset]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -2064,8 +2125,8 @@
         res.calProb >= 0.35
           ? "var(--ink-teal)"
           : res.calProb >= 0.25
-          ? "var(--ink-ochre)"
-          : "var(--ink-rust)";
+            ? "var(--ink-ochre)"
+            : "var(--ink-rust)";
     }
     if (rawEl) rawEl.textContent = fmtPct(res.rawProb * 100, 1);
     if (liftEl) liftEl.textContent = `Lift ${fmtDec(res.calProb / 0.2419, 2)}×`;
@@ -2134,8 +2195,8 @@
             Math.abs(c.contrib) <= 0.0001
               ? "var(--ink-ochre)"
               : c.contrib > 0
-              ? "var(--ink-teal)"
-              : "var(--ink-rust)";
+                ? "var(--ink-teal)"
+                : "var(--ink-rust)";
         }
       });
     }
@@ -2359,43 +2420,19 @@
     }
 
     const openModal = () => {
-      modal?.removeAttribute("data-instant");
-      modal?.setAttribute("data-hidden", "false");
+      openTopLayerDialog(modal);
     };
     const closeModal = ({ instant = false } = {}) => {
-      if (instant) {
-        modal?.setAttribute("data-instant", "true");
-      } else {
-        modal?.removeAttribute("data-instant");
-      }
-      modal?.setAttribute("data-hidden", "true");
-      if (instant) {
-        requestAnimationFrame(() => modal?.removeAttribute("data-instant"));
-      }
+      closeTopLayerDialog(modal, { instant, durationMs: 250 });
     };
 
     document.getElementById("btn-open-modelcard")?.addEventListener("click", openModal);
     document.getElementById("btn-footer-modelcard")?.addEventListener("click", openModal);
     document.getElementById("btn-close-modelcard")?.addEventListener("click", () => closeModal({ instant: false }));
-    modal?.addEventListener("click", (e) => {
-      if (e.target === modal) closeModal({ instant: false });
-    });
+    bindDialogLightDismissAndCancel(modal, closeModal);
 
     document.getElementById("btn-download-json")?.addEventListener("click", exportSummaryJson);
     document.getElementById("btn-footer-export")?.addEventListener("click", exportSummaryJson);
-
-    // Keyboard Escape closes modal or drawer with 0ms delay (SKILL.md rule)
-    window.addEventListener("keydown", (e) => {
-      if (e.key !== "Escape") return;
-      const drawerBackdrop = document.getElementById("gem-drawer-backdrop");
-      if (drawerBackdrop?.getAttribute("data-hidden") === "false") {
-        closeGemDrawer({ instant: true });
-        return;
-      }
-      if (modal?.getAttribute("data-hidden") === "false") {
-        closeModal({ instant: true });
-      }
-    });
 
     document.getElementById("btn-copy-modelcard")?.addEventListener("click", () => {
       const jsonStr = JSON.stringify(DATA.phase7.modelCard, null, 2);
@@ -2408,19 +2445,31 @@
       }
     });
 
-    // Theme toggle (Default: light archival paper <-> warm charcoal ink dark mode)
+    // Theme toggle + prefers-color-scheme change listener (dark-mode + browser-ui-theming)
     const themeBtn = document.getElementById("btn-toggle-theme");
     const themeLabel = document.getElementById("theme-label");
     const iconMoon = document.getElementById("theme-icon-moon");
     const iconSun = document.getElementById("theme-icon-sun");
+    let userPinnedTheme = false;
+
+    const applyTheme = (theme) => {
+      document.documentElement.setAttribute("data-theme", theme);
+      if (themeLabel) themeLabel.textContent = theme === "light" ? "Mode Gelap" : "Mode Kertas";
+      if (iconMoon) iconMoon.style.display = theme === "light" ? "block" : "none";
+      if (iconSun) iconSun.style.display = theme === "dark" ? "block" : "none";
+    };
+
+    const darkSchemeMq = window.matchMedia("(prefers-color-scheme: dark)");
+    darkSchemeMq.addEventListener("change", (e) => {
+      if (!userPinnedTheme) {
+        applyTheme(e.matches ? "dark" : "light");
+      }
+    });
 
     themeBtn?.addEventListener("click", () => {
-      const root = document.documentElement;
-      const next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
-      root.setAttribute("data-theme", next);
-      if (themeLabel) themeLabel.textContent = next === "light" ? "Mode Gelap" : "Mode Kertas";
-      if (iconMoon) iconMoon.style.display = next === "light" ? "block" : "none";
-      if (iconSun) iconSun.style.display = next === "dark" ? "block" : "none";
+      userPinnedTheme = true;
+      const next = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
+      applyTheme(next);
     });
   }
 
