@@ -1,166 +1,157 @@
 <!DOCTYPE html>
-<html lang="id" data-theme="light">
+<html lang="id" data-mode="light" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="light dark" />
-  <title>Dari Noise ke Kebijakan — Pipeline Anti-Kebocoran &amp; Threshold Effect Seleksi UMKM (MBG)</title>
-  <meta name="description" content="Laporan interaktif dan simulator kebijakan seleksi UMKM berbasis Business Readiness Score (BRS_Strict), L1 Logistic Regression, Kalibrasi Platt OOF, dan Regresi Firth G-Computation." />
+  <title>Dari Noise ke Kebijakan: Seleksi Vendor UMKM Program MBG</title>
+  <meta name="description" content="Alat bantu keputusan dan simulator kelayakan vendor UMKM berbasis kesiapan pra-intervensi dan kalibrasi peluang." />
+  <script>
+    document.documentElement.classList.add("js");
+    try {
+      const m = localStorage.getItem("larper-mode");
+      if (m === "dark" || m === "light") {
+        document.documentElement.dataset.mode = m;
+        document.documentElement.setAttribute("data-theme", m);
+      }
+    } catch (_) {}
+  </script>
+  <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+  <link href="https://api.fontshare.com/v2/css?f[]=sentient@300,400&amp;display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400&amp;display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <a href="#main-content" class="skip-link">Loncat ke konten utama</a>
 
-  <!-- FLAT EDITORIAL TOP BAR -->
   <header class="top-header">
     <div class="header-inner">
       <div class="brand-group">
-        <span class="brand-wordmark">Dari Noise ke Kebijakan</span>
-        <span class="brand-divider" aria-hidden="true">/</span>
-        <span class="brand-meta-inline">Tim Larper · Universitas Klabat · dsc-larper-jofan.ipynb</span>
+        <a href="#main-content" class="brand-wordmark" aria-label="Beranda Dari Noise ke Kebijakan">Dari Noise ke Kebijakan</a>
+        <span class="brand-meta-inline">Tim Larper, Universitas Klabat</span>
       </div>
 
       <div class="header-actions">
-        <button type="button" class="btn btn-teal" id="btn-launch-stageshow">
-          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
-          <span>Stage Show (9 Tahap)</span>
+        <button type="button" class="btn" id="btn-launch-stageshow">
+          <span>Alur analisis</span>
         </button>
         <button type="button" class="btn" id="btn-open-modelcard" aria-haspopup="dialog">
-          <span>Model Card v1.0</span>
+          <span>Spesifikasi model</span>
         </button>
         <button type="button" class="btn btn-ghost" id="btn-toggle-theme" aria-label="Ganti tema tampilan">
           <svg class="ui-icon" id="theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
-          <svg class="ui-icon" id="theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true" style="display:none;"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
-          <span id="theme-label">Mode Gelap</span>
+          <svg class="ui-icon" id="theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true" hidden><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+          <span id="theme-label">Mode gelap</span>
         </button>
       </div>
     </div>
   </header>
 
-  <!-- NAVIGATION WITH DUPLICATED CLIP-PATH INDICATOR (RECIPES.md) -->
-  <nav class="nav-strip" aria-label="Navigasi tampilan laporan">
+  <nav class="nav-strip" aria-label="Navigasi ruang kerja">
     <div class="clip-tabs-shell" id="main-tabs-shell">
       <ul class="tabs-list-base" role="tablist" id="tabs-base">
         <li role="presentation">
           <button type="button" role="tab" class="tab-btn" aria-selected="true" data-tab="overview" id="tab-btn-overview">
-            <span class="tab-index">01</span>
-            <span>Laporan Lengkap</span>
+            <span>Ringkasan</span>
           </button>
         </li>
         <li role="presentation">
           <button type="button" role="tab" class="tab-btn" aria-selected="false" data-tab="stageshow" id="tab-btn-stageshow">
-            <span class="tab-index">02</span>
-            <span>Stage Show</span>
+            <span>Alur analisis</span>
           </button>
         </li>
         <li role="presentation">
           <button type="button" role="tab" class="tab-btn" aria-selected="false" data-tab="simulator" id="tab-btn-simulator">
-            <span class="tab-index">03</span>
-            <span>Simulator UMKMScorer</span>
+            <span>Simulator skor</span>
           </button>
         </li>
         <li role="presentation">
           <button type="button" role="tab" class="tab-btn" aria-selected="false" data-tab="audit" id="tab-btn-audit">
-            <span class="tab-index">04</span>
-            <span>Audit Firth &amp; Hidden Gems</span>
+            <span>Audit &amp; kasus</span>
           </button>
         </li>
       </ul>
 
       <ul class="tabs-active-copy" aria-hidden="true" id="tabs-overlay">
-        <li><span class="tab-btn"><span class="tab-index">01</span><span>Laporan Lengkap</span></span></li>
-        <li><span class="tab-btn"><span class="tab-index">02</span><span>Stage Show</span></span></li>
-        <li><span class="tab-btn"><span class="tab-index">03</span><span>Simulator UMKMScorer</span></span></li>
-        <li><span class="tab-btn"><span class="tab-index">04</span><span>Audit Firth &amp; Hidden Gems</span></span></li>
+        <li><span class="tab-btn"><span>Ringkasan</span></span></li>
+        <li><span class="tab-btn"><span>Alur analisis</span></span></li>
+        <li><span class="tab-btn"><span>Simulator skor</span></span></li>
+        <li><span class="tab-btn"><span>Audit &amp; kasus</span></span></li>
       </ul>
     </div>
 
     <div class="nav-artifact-note">
-      Artefak: umkm_scorer_v1.joblib · L1 Logistic + Platt OOF
+      Seleksi vendor rantai pasok Makan Bergizi Gratis
     </div>
   </nav>
 
-  <!-- MAIN CONTENT -->
   <main class="main-container" id="main-content">
-    <!-- EDITORIAL MASTHEAD (Replaces gradient hero box & redundant pills) -->
-    <section class="editorial-masthead hero-enter" aria-label="Ringkasan Eksekutif">
-      <div>
-        <div class="masthead-kicker">Studi Kasus Seleksi Vendor Makan Bergizi Gratis (MBG)</div>
-        <h1 class="masthead-title">
-          Kesuksesan UMKM tidak tumbuh linier — ia melonjak saat kesiapan menembus <em>BRS_Strict ≥ 2</em>.
-        </h1>
-        <p class="masthead-lede">
-          Pada sampel 215 UMKM dengan tingkat keberhasilan dasar 24,2%, hanya 1 dari 103 usaha di bawah ambang dua pilar fundamental yang bertahan sukses. Kerangka seleksi anti-kebocoran ini memisahkan kesiapan pra-intervensi dari pencatatan keuangan pasca-sukses, mengkalibrasi probabilitas secara out-of-fold, dan menerjemahkannya ke tiga titik operasi kebijakan.
-        </p>
-      </div>
-
-      <div class="masthead-meta-col">
-        <dl class="meta-dl">
-          <dt>Peneliti</dt>
-          <dd>Jofan Moses Kalengkongan</dd>
-          <dt>Instansi</dt>
-          <dd>Universitas Klabat (Tim Larper)</dd>
-          <dt>Sampel</dt>
-          <dd class="mono">N = 215 bersih (52 sukses / 163 gagal)</dd>
-          <dt>Status</dt>
-          <dd>Proof-of-Concept Metodologi</dd>
-        </dl>
-        <div class="masthead-cta-row">
-          <button type="button" class="btn-link" id="btn-hero-try-scorer">
-            <span>Uji profil di Simulator</span>
-            <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-          </button>
-          <button type="button" class="btn-link" id="btn-download-json" style="color:var(--text-secondary);">
-            <span>Ekspor Data JSON</span>
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- KEY FIGURES LEDGER STRIP (Flat architectural columns, zero hover bounce) -->
-    <section class="ledger-strip" id="kpi-strip" aria-label="Angka Utama Penelitian"></section>
-
-    <!-- ====================================================================
-         VIEW 1: LAPORAN LENGKAP (PHASE 1 – 7 & APPENDIX)
-         ==================================================================== -->
     <div class="view-panel active" id="view-overview" role="tabpanel" aria-labelledby="tab-btn-overview">
-      <!-- Quiet Editorial Table of Contents -->
-      <div class="toc-bar" aria-label="Daftar isi fase">
+      <section class="editorial-masthead" aria-label="Ringkasan eksekutif">
+        <div class="masthead-copy">
+          <h1>Peluang sukses UMKM baru terbuka setelah dua pilar kesiapan terpenuhi.</h1>
+          <p class="lead">
+            Kerangka seleksi bebas kebocoran ini memisahkan kesiapan dasar pra-intervensi dari pencatatan pasca-sukses untuk menyaring calon mitra program Makan Bergizi Gratis secara adil.
+          </p>
+          <div class="masthead-cta-row">
+            <button type="button" class="btn btn-ink" id="btn-hero-try-scorer">
+              <span>Uji profil pendaftar</span>
+            </button>
+            <button type="button" class="btn-link" id="btn-download-json">
+              <span>Unduh data JSON</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="masthead-meta-col">
+          <dl class="meta-dl">
+            <dt>Peneliti</dt>
+            <dd>Jofan Moses Kalengkongan</dd>
+            <dt>Institusi</dt>
+            <dd>Universitas Klabat</dd>
+            <dt>Sampel bersih</dt>
+            <dd class="num">215 usaha</dd>
+            <dt>Artefak model</dt>
+            <dd>umkm_scorer_v1.joblib</dd>
+          </dl>
+        </div>
+      </section>
+
+      <section class="ledger-strip" id="kpi-strip" aria-label="Tiga temuan utama"></section>
+
+      <div class="toc-bar" aria-label="Daftar bagian">
         <span class="toc-heading">Bagian</span>
-        <a href="#sec-phase3" class="toc-link"><span class="toc-num">01</span>Threshold Effect (BRS ≥ 2)</a>
-        <a href="#sec-phase1" class="toc-link"><span class="toc-num">02</span>Pembersihan, VIF &amp; MI</a>
-        <a href="#sec-phase45" class="toc-link"><span class="toc-num">03</span>Model L1, Nested CV &amp; Platt</a>
-        <a href="#sec-phase6" class="toc-link"><span class="toc-num">04</span>Lapisan Keputusan MBG</a>
-        <a href="#sec-phase7" class="toc-link"><span class="toc-num">05</span>Audit Leakage-Free A/B/C</a>
-        <a href="#sec-appendix" class="toc-link"><span class="toc-num">06</span>Firth &amp; Hidden Gems</a>
+        <a href="#sec-phase3" class="toc-link">Ambang kesiapan</a>
+        <a href="#sec-phase1" class="toc-link">Kualitas data</a>
+        <a href="#sec-phase45" class="toc-link">Model &amp; kalibrasi</a>
+        <a href="#sec-phase6" class="toc-link">Titik keputusan</a>
+        <a href="#sec-phase7" class="toc-link">Uji konfigurasi</a>
+        <a href="#sec-appendix" class="toc-link">Kontrol &amp; anomali</a>
       </div>
 
-      <!-- SECTION 01: PHASE 2 & 3 — THRESHOLD EFFECT -->
       <section class="section-block" id="sec-phase3">
         <div class="section-header">
           <div class="section-title-group">
-            <span class="section-kicker">01 · Phase 2 &amp; Phase 3 · Bukti Empiris Utama</span>
-            <h2 class="section-title">Di bawah BRS_Strict 2, peluang sukses nyaris nol (1 dari 103); di BRS ≥ 2 melonjak ke 45,5%</h2>
+            <h2>Peluang sukses melonjak tajam saat kesiapan dasar melewati ambang dua pilar</h2>
             <p class="section-subtitle">
-              Indeks kesiapan <span class="mono">BRS_Strict</span> menjumlahkan tiga pilar pra-intervensi (<span class="mono">Business_Plan + Initial_Capital + Internet_Usage</span>) tanpa menyertakan pencatatan keuangan yang rentan kausalitas terbalik.
+              Indeks kesiapan <span class="mono">BRS_Strict</span> menjumlahkan rencana usaha, modal awal, dan pemanfaatan internet tanpa memasukkan pencatatan keuangan yang rawan kausalitas terbalik.
             </p>
           </div>
 
-          <div class="clip-tabs-shell segmented-shell" id="brs-mode-shell" role="group" aria-label="Mode visualisasi Threshold Effect">
+          <div class="clip-tabs-shell segmented-shell" id="brs-mode-shell" role="group" aria-label="Mode visualisasi ambang kesiapan">
             <div class="tabs-list-base" id="brs-mode-base">
               <button type="button" class="tab-btn segmented-btn" id="btn-brs-mode-raw" aria-pressed="true" data-mode="raw">
-                Empiris (BRS 0–3)
+                Sebaran empiris
               </button>
               <button type="button" class="tab-btn segmented-btn" id="btn-brs-mode-firth" aria-pressed="false" data-mode="firth">
-                Firth G-Comp (&lt; 2 vs ≥ 2)
+                Kontrol multivariat
               </button>
             </div>
             <div class="tabs-active-copy" aria-hidden="true" id="brs-mode-overlay">
-              <span class="tab-btn segmented-btn">Empiris (BRS 0–3)</span>
-              <span class="tab-btn segmented-btn">Firth G-Comp (&lt; 2 vs ≥ 2)</span>
+              <span class="tab-btn segmented-btn">Sebaran empiris</span>
+              <span class="tab-btn segmented-btn">Kontrol multivariat</span>
             </div>
           </div>
         </div>
@@ -169,26 +160,25 @@
           <div class="panel">
             <div class="panel-header">
               <div>
-                <h3 class="panel-title" id="brs-chart-title">Probabilitas sukses per skor BRS_Strict dengan pita kepercayaan Wilson 95%</h3>
+                <h3 class="panel-title" id="brs-chart-title">Proporsi usaha sukses berdasarkan skor kesiapan dasar</h3>
                 <p class="panel-subtitle" id="brs-chart-subtitle">
-                  Garis putus-putus menandai ambang struktural BRS_Strict ≥ 2. Arahkan kursor pada batang untuk angka interval kepercayaan.
+                  Garis vertikal menandai batas dua pilar kesiapan. Pilih atau fokuskan batang untuk melihat rentang kepercayaan Wilson.
                 </p>
               </div>
-              <span class="panel-stat-note">Fisher p = 1,08 × 10⁻¹⁶</span>
             </div>
 
             <div class="chart-plane" id="chart-brs-threshold"></div>
 
-            <div class="table-scroll" tabindex="0" role="region" aria-label="Tabel distribusi BRS_Strict">
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Tabel distribusi skor kesiapan dasar">
               <table class="data-table" id="table-brs-stats">
                 <thead>
                   <tr>
-                    <th scope="col">Skor BRS_Strict</th>
-                    <th scope="col" class="text-right">Populasi (n)</th>
+                    <th scope="col">Skor kesiapan</th>
+                    <th scope="col" class="text-right">Populasi</th>
                     <th scope="col" class="text-right">Sukses</th>
-                    <th scope="col" class="text-right">Tingkat Sukses</th>
-                    <th scope="col" class="text-right">Wilson 95% CI</th>
-                    <th scope="col">Zona Ambang</th>
+                    <th scope="col" class="text-right">Tingkat sukses</th>
+                    <th scope="col" class="text-right">Rentang Wilson</th>
+                    <th scope="col">Zona kebijakan</th>
                   </tr>
                 </thead>
                 <tbody></tbody>
@@ -199,30 +189,25 @@
           <div class="panel">
             <div class="panel-header">
               <div>
-                <h3 class="panel-title">Mengapa Odds Ratio 85,31× harus dijinakkan menjadi Risk Difference +46,8 pp</h3>
-                <p class="panel-subtitle">Quasi-Complete Separation pada uji eksak Fisher dan validasi kepadatan sampel interaksi 2D</p>
+                <h3 class="panel-title">Mengapa selisih risiko dipakai sebagai acuan kebijakan</h3>
+                <p class="panel-subtitle">Penanganan separasi kuasi-lengkap dan pemeriksaan kepadatan sel interaksi</p>
               </div>
             </div>
 
             <div class="editorial-note">
-              <strong>Uji Fisher Exact 2×2 (<span class="mono">BRS ≥ 2</span> vs <span class="mono">&lt; 2</span>):</strong>
-              Hanya <strong>1 dari 103 UMKM (0,97%)</strong> di bawah ambang yang berhasil, dibanding <strong>51 dari 112 UMKM (45,54%)</strong> di atas ambang. Kondisi <em>quasi-complete separation</em> ini membuat Odds Ratio mentah meledak ke <strong>85,31×</strong>. Setelah dijinakkan dengan regresi penalti Firth multivariat (Appendix A), selisih risiko marginal yang stabil adalah <strong>+46,8 poin persen</strong> (<span class="mono">1,5% → 48,3%</span>; 95% CI bootstrap <span class="mono">[38,3; 56,8]</span>).
+              <strong>Separasi kuasi-lengkap:</strong> Hanya 1 dari 103 usaha di bawah dua pilar yang berhasil, dibanding 51 dari 112 usaha di atas ambang. Kondisi ini membuat rasio peluang mentah membengkak ekstrem, sehingga regresi penalti Firth dipakai untuk memperoleh selisih risiko terstandarisasi yang stabil sebesar +46,8 poin persen.
             </div>
 
             <div>
-              <h4 class="panel-title" style="font-size:0.86rem; margin-bottom:4px;">
-                Audit kepadatan sel Crosstab 2D: Marketing × Internet (Gate N ≥ 15)
-              </h4>
-              <p class="panel-subtitle" style="margin-bottom:10px;">
-                Seluruh 6 sel memenuhi ambang minimum (<span class="mono">N_min = 25</span>) sehingga pembacaan interaksi bebas bias sampel tipis.
-              </p>
-              <div class="table-scroll" tabindex="0" role="region" aria-label="Audit kepadatan sel Crosstab 2D Marketing dan Internet">
+              <h4 class="panel-title">Kepadatan sampel silang pemasaran dan internet</h4>
+              <p class="panel-subtitle">Seluruh sel melampaui batas minimum 15 observasi sehingga perbandingan bebas bias sampel tipis.</p>
+              <div class="table-scroll" tabindex="0" role="region" aria-label="Tabel kepadatan sel pemasaran dan internet">
                 <table class="data-table" id="table-crosstab-2d">
                   <thead>
                     <tr>
-                      <th scope="col">Marketing_Binned</th>
-                      <th scope="col" class="text-right">Offline (0)</th>
-                      <th scope="col" class="text-right">Online (1)</th>
+                      <th scope="col">Intensitas pemasaran</th>
+                      <th scope="col" class="text-right">Luring</th>
+                      <th scope="col" class="text-right">Daring</th>
                       <th scope="col" class="text-right">Total</th>
                     </tr>
                   </thead>
@@ -232,23 +217,20 @@
             </div>
 
             <div class="editorial-note teal">
-              <strong>Konsekuensi program:</strong> Bantuan parsial (misalnya suntikan modal tanpa rencana bisnis dan kanal digital) menahan UMKM di <span class="mono">BRS = 1</span> dengan tingkat keberhasilan hanya <strong>1,4%</strong>.
+              <strong>Implikasi penyaluran:</strong> Bantuan tunggal seperti tambahan modal tanpa rencana usaha dan kanal digital menahan pendaftar di bawah ambang kesiapan, sehingga wajib didahului pembinaan terpadu.
             </div>
           </div>
         </div>
 
-        <!-- 3 Strategic Red Flags as Clean Ruled Trio -->
         <div class="ruled-trio" id="red-flags-grid"></div>
       </section>
 
-      <!-- SECTION 02: PHASE 1 — DATA CLEANING, PERMUTATION, VIF & MI -->
       <section class="section-block" id="sec-phase1">
         <div class="section-header">
           <div class="section-title-group">
-            <span class="section-kicker">02 · Phase 1 · Audit Kualitas Data &amp; Ortogonalitas</span>
-            <h2 class="section-title">35 anomali usia-pengalaman dibuang, Age terbukti noise, dan keempat pilar independen (VIF ≈ 1,0)</h2>
+            <h2>Penyaringan konsistensi data dan kemandirian antar pilar</h2>
             <p class="section-subtitle">
-              Pembersihan konsistensi biologis, mitigasi <em>cardinality bias</em> Gini via Permutation Importance, serta verifikasi multikolinearitas sebelum merakit indeks BRS.
+              Pembersihan baris yang mustahil secara biologis, pengujian sinyal usia pemilik dengan permutasi, dan pemeriksaan kolinearitas sebelum menyusun indeks kesiapan.
             </p>
           </div>
         </div>
@@ -257,29 +239,24 @@
           <div class="panel">
             <div class="panel-header">
               <div>
-                <h3 class="panel-title">Filter logis biologis &amp; perbandingan Gini vs Permutation Importance</h3>
-                <p class="panel-subtitle">Pengalaman industri minimal dimulai usia 15 tahun (atau 12 tahun jika bisnis keluarga)</p>
+                <h3 class="panel-title">Aturan konsistensi usia-pengalaman dan seleksi fitur demografi</h3>
+                <p class="panel-subtitle">Pengalaman kerja dihitung valid sejak usia lima belas tahun, atau dua belas tahun pada usaha keluarga.</p>
               </div>
-              <span class="panel-stat-note rust">−35 baris (14,0%)</span>
             </div>
 
             <div class="editorial-note">
-              <strong>Aturan Hard Drop:</strong>
-              <span class="mono">Age − Industry_Experience ≥ 15 − 3 × Parent_Business_Experience</span><br />
-              Menyaring 250 baris mentah menjadi <strong>215 UMKM valid</strong> (52 sukses / 24,19%). Karena target minoritas (&lt; 40%), akurasi dilarang sebagai metrik evaluasi.
+              <strong>Penyaringan awal:</strong> Sebanyak 35 baris yang melanggar batas usia dikecualikan dari 250 entri awal, menyisakan 215 usaha valid. Karena proporsi sukses lebih kecil dari separuh populasi, evaluasi wajib memakai presisi-cakupan, bukan akurasi mentah.
             </div>
 
             <div>
-              <h4 class="panel-title" style="font-size:0.85rem; margin-bottom:8px;">
-                Mengapa <span class="mono">Age</span> di-drop? (Ambang sinyal Permutation ≥ 0,01)
-              </h4>
-              <div class="table-scroll" tabindex="0" role="region" aria-label="Perbandingan Gini vs Permutation Importance fitur demografi">
+              <h4 class="panel-title">Alasan penghapusan variabel usia pemilik</h4>
+              <div class="table-scroll" tabindex="0" role="region" aria-label="Perbandingan kepentingan fitur demografi">
                 <table class="data-table" id="table-demographic-signal">
                   <thead>
                     <tr>
-                      <th scope="col">Fitur Demografi</th>
-                      <th scope="col" class="text-right">Gini Imp.</th>
-                      <th scope="col" class="text-right">Perm. Imp.</th>
+                      <th scope="col">Fitur demografi</th>
+                      <th scope="col" class="text-right">Skor Gini</th>
+                      <th scope="col" class="text-right">Skor permutasi</th>
                       <th scope="col">Keputusan</th>
                     </tr>
                   </thead>
@@ -289,24 +266,22 @@
             </div>
 
             <div>
-              <h4 class="panel-title" style="font-size:0.85rem; margin-bottom:8px;">
-                Sampel acak data bersih (<span class="mono">sample(3, random_state=42)</span>)
-              </h4>
-              <div class="table-scroll" tabindex="0" role="region" aria-label="Sampel acak 3 baris data bersih UMKM">
+              <h4 class="panel-title">Contoh tiga baris data bersih</h4>
+              <div class="table-scroll" tabindex="0" role="region" aria-label="Contoh baris data bersih UMKM">
                 <table class="data-table" id="table-sample-clean">
                   <thead>
                     <tr>
-                      <th scope="col">ID</th>
-                      <th scope="col" class="text-right">Age</th>
-                      <th scope="col" class="text-right">Edu</th>
-                      <th scope="col" class="text-right">Cap</th>
-                      <th scope="col" class="text-right">FRK</th>
+                      <th scope="col">Kode</th>
+                      <th scope="col" class="text-right">Usia</th>
+                      <th scope="col" class="text-right">Didik</th>
+                      <th scope="col" class="text-right">Modal</th>
+                      <th scope="col" class="text-right">Catat</th>
                       <th scope="col" class="text-right">Net</th>
-                      <th scope="col" class="text-right">Plan</th>
-                      <th scope="col" class="text-right">Mkt</th>
-                      <th scope="col" class="text-right">Exp</th>
-                      <th scope="col" class="text-right">Adv</th>
-                      <th scope="col" class="text-right">Suc</th>
+                      <th scope="col" class="text-right">Rencana</th>
+                      <th scope="col" class="text-right">Pasar</th>
+                      <th scope="col" class="text-right">Lama</th>
+                      <th scope="col" class="text-right">Saran</th>
+                      <th scope="col" class="text-right">Hasil</th>
                     </tr>
                   </thead>
                   <tbody></tbody>
@@ -318,23 +293,22 @@
           <div class="panel">
             <div class="panel-header">
               <div>
-                <h3 class="panel-title">Peringkat daya pisah non-linier (Mutual Information) &amp; uji VIF 4 pilar</h3>
-                <p class="panel-subtitle">Menangkap pola non-monotonik; batang ochre menandai FRK yang diaudit untuk kausalitas terbalik</p>
+                <h3 class="panel-title">Daya pisah informasi timbal balik dan uji kolinearitas</h3>
+                <p class="panel-subtitle">Keempat pilar kesiapan berdiri independen tanpa tumpang tindih antar variabel.</p>
               </div>
-              <span class="panel-stat-note">VIF maks 1,035</span>
             </div>
 
-            <div class="gpu-bar-list" id="mi-bar-list" aria-label="Grafik Peringkat Mutual Information"></div>
+            <div class="gpu-bar-list" id="mi-bar-list" aria-label="Peringkat informasi timbal balik fitur"></div>
 
-            <div class="grid-2" style="gap:16px; padding-top:6px;">
+            <div class="grid-2">
               <div>
-                <h4 class="panel-title" style="font-size:0.83rem; margin-bottom:6px;">VIF (dengan intersep)</h4>
-                <div class="table-scroll" tabindex="0" role="region" aria-label="Tabel Variance Inflation Factor 4 pilar BRS">
+                <h4 class="panel-title">Faktor inflasi varians</h4>
+                <div class="table-scroll" tabindex="0" role="region" aria-label="Tabel faktor inflasi varians pilar">
                   <table class="data-table" id="table-vif">
                     <thead>
                       <tr>
                         <th scope="col">Pilar</th>
-                        <th scope="col" class="text-right">VIF</th>
+                        <th scope="col" class="text-right">Nilai inflasi</th>
                       </tr>
                     </thead>
                     <tbody></tbody>
@@ -343,8 +317,8 @@
               </div>
 
               <div>
-                <h4 class="panel-title" style="font-size:0.83rem; margin-bottom:6px;">Korelasi Pearson (|r| ≤ 0,151)</h4>
-                <div class="table-scroll" tabindex="0" role="region" aria-label="Matriks korelasi Pearson antar pilar BRS">
+                <h4 class="panel-title">Korelasi antar pilar</h4>
+                <div class="table-scroll" tabindex="0" role="region" aria-label="Matriks korelasi antar pilar kesiapan">
                   <table class="data-table" id="table-corr-matrix">
                     <thead></thead>
                     <tbody></tbody>
@@ -356,29 +330,27 @@
         </div>
       </section>
 
-      <!-- SECTION 03: PHASE 4 & 5 — MODEL L1, NESTED CV & PLATT CALIBRATION -->
       <section class="section-block" id="sec-phase45">
         <div class="section-header">
           <div class="section-title-group">
-            <span class="section-kicker">03 · Phase 4 &amp; Phase 5 · Pemodelan &amp; Audit Pra-Deployment</span>
-            <h2 class="section-title">Regresi L1 mengalahkan Random Forest, menolkan bias gender, dan terkalibrasi di Brier 0,102</h2>
+            <h2>Regresi penalti L1 dan kalibrasi peluang Platt</h2>
             <p class="section-subtitle">
-              Validasi 25-fold bebas kebocoran, koreksi optimisme hyperparameter via Nested CV (Cawley &amp; Talbot, 2010), serta kalibrasi probabilitas Platt Out-of-Fold.
+              Regresi logistik berpenalti L1 mengungguli model pohon keputusan pada sampel kecil, menolkan pengaruh gender pemilik, dan dikalibrasi secara out-of-fold.
             </p>
           </div>
 
-          <div class="clip-tabs-shell segmented-shell" id="coef-mode-shell" role="group" aria-label="Mode perbandingan koefisien L1">
+          <div class="clip-tabs-shell segmented-shell" id="coef-mode-shell" role="group" aria-label="Pilihan konfigurasi koefisien model">
             <div class="tabs-list-base" id="coef-mode-base">
               <button type="button" class="tab-btn segmented-btn" id="btn-coef-config-a" aria-pressed="true" data-mode="configA">
-                Model Utama (Konfig. A)
+                Model indeks
               </button>
               <button type="button" class="tab-btn segmented-btn" id="btn-coef-config-b" aria-pressed="false" data-mode="configB">
-                Embedded L1 (Konfig. B)
+                Fitur mentah
               </button>
             </div>
             <div class="tabs-active-copy" aria-hidden="true" id="coef-mode-overlay">
-              <span class="tab-btn segmented-btn">Model Utama (Konfig. A)</span>
-              <span class="tab-btn segmented-btn">Embedded L1 (Konfig. B)</span>
+              <span class="tab-btn segmented-btn">Model indeks</span>
+              <span class="tab-btn segmented-btn">Fitur mentah</span>
             </div>
           </div>
         </div>
@@ -387,29 +359,26 @@
           <div class="panel">
             <div class="panel-header">
               <div>
-                <h3 class="panel-title" id="coef-card-title">Bobot pengaruh Log-Odds model juara (L1 Penalty, C = 1,0)</h3>
+                <h3 class="panel-title" id="coef-card-title">Kontribusi log-odds terstandarisasi pada model utama</h3>
                 <p class="panel-subtitle" id="coef-card-subtitle">
-                  BRS_Strict (+3,0569) mendominasi prediksi; Owner_Gender ditekan menjadi tepat 0,0000.
+                  Indeks kesiapan mendominasi prediksi sementara variabel gender ditekan tepat menjadi nol.
                 </p>
               </div>
-              <span class="panel-stat-note">Owner_Gender = 0</span>
             </div>
 
             <div id="l1-coef-chart" class="gpu-bar-list"></div>
 
             <div>
-              <h4 class="panel-title" style="font-size:0.85rem; margin-bottom:8px;">
-                Arena Evaluasi: Baseline 25-Fold, GridSearchCV vs Nested CV Jujur
-              </h4>
-              <div class="table-scroll" tabindex="0" role="region" aria-label="Tabel perbandingan evaluasi model Baseline, GridSearchCV, dan Nested CV">
+              <h4 class="panel-title">Perbandingan performa validasi silang bersarang</h4>
+              <div class="table-scroll" tabindex="0" role="region" aria-label="Tabel perbandingan evaluasi model">
                 <table class="data-table" id="table-model-arena">
                   <thead>
                     <tr>
-                      <th scope="col">Model &amp; Tahap</th>
-                      <th scope="col" class="text-right">PR-AUC</th>
-                      <th scope="col" class="text-right">Macro F1</th>
-                      <th scope="col" class="text-right">ROC-AUC</th>
-                      <th scope="col">Konfigurasi</th>
+                      <th scope="col">Tahap dan model</th>
+                      <th scope="col" class="text-right">Area PR</th>
+                      <th scope="col" class="text-right">Skor F1</th>
+                      <th scope="col" class="text-right">Area ROC</th>
+                      <th scope="col">Setelan</th>
                     </tr>
                   </thead>
                   <tbody></tbody>
@@ -421,24 +390,23 @@
           <div class="panel">
             <div class="panel-header">
               <div>
-                <h3 class="panel-title">Platt Scaling menurunkan inflasi prediksi dari 34,4% ke 24,5% (base rate 24,2%)</h3>
+                <h3 class="panel-title">Kalibrasi Platt menyelaraskan taksiran peluang dengan tingkat sukses aktual</h3>
                 <p class="panel-subtitle">
-                  Kurva reliabilitas Out-of-Fold (5-fold stratified, 5 quantile bins) sebelum vs sesudah kalibrasi.
+                  Mengoreksi bias pembobotan kelas seimbang agar angka peluang dapat dipakai langsung sebagai ambang kebijakan.
                 </p>
               </div>
-              <span class="panel-stat-note">Brier 0,112 → 0,102</span>
             </div>
 
             <div class="chart-plane" id="chart-calibration-curve"></div>
 
-            <div class="table-scroll" tabindex="0" role="region" aria-label="Tabel metrik diagnostik kalibrasi probabilitas Platt">
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Tabel metrik kalibrasi peluang">
               <table class="data-table" id="table-calibration-metrics">
                 <thead>
                   <tr>
-                    <th scope="col">Metrik Diagnostik</th>
-                    <th scope="col" class="text-right">Raw (balanced)</th>
-                    <th scope="col" class="text-right">Platt (OOF)</th>
-                    <th scope="col">Catatan Audit</th>
+                    <th scope="col">Metrik diagnostik</th>
+                    <th scope="col" class="text-right">Sebelum</th>
+                    <th scope="col" class="text-right">Sesudah</th>
+                    <th scope="col">Acuan</th>
                   </tr>
                 </thead>
                 <tbody></tbody>
@@ -448,32 +416,28 @@
         </div>
       </section>
 
-      <!-- SECTION 04: PHASE 6 — DECISION LAYER -->
       <section class="section-block" id="sec-phase6">
         <div class="section-header">
           <div class="section-title-group">
-            <span class="section-kicker">04 · Phase 6 · Lapisan Keputusan Bayesian</span>
-            <h2 class="section-title">Pada ambang seimbang 0,35, keberhasilan kohort vendor naik dari 24% menjadi 69% (lift 2,85×)</h2>
+            <h2>Tiga skenario ambang seleksi untuk penyaluran program MBG</h2>
             <p class="section-subtitle">
-              Pemetaan 18 titik ambang probabilitas terkalibrasi ke tiga skenario kebijakan konkret — tanpa penolakan permanen bagi UMKM yang belum lolos.
+              Pemetaan kurva presisi dan cakupan ke tiga mode operasional tanpa penolakan permanen bagi pendaftar yang belum memenuhi syarat.
             </p>
           </div>
           <button type="button" class="btn-link" id="btn-jump-to-cost-sim">
-            <span>Buka kalkulator rasio biaya FP:FN</span>
-            <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+            <span>Buka kalkulator biaya</span>
           </button>
         </div>
 
-        <div class="ruled-trio" id="policy-scenarios-grid" style="margin-top:0; margin-bottom:24px;"></div>
+        <div class="ruled-trio" id="policy-scenarios-grid"></div>
 
         <div class="grid-asymmetric">
           <div class="panel">
             <div class="panel-header">
               <div>
-                <h3 class="panel-title">Kurva trade-off Precision vs Recall pada 18 ambang probabilitas (0,05 – 0,90)</h3>
-                <p class="panel-subtitle">Arahkan kursor pada titik untuk melihat jumlah UMKM lolos, sukses, dan antrean pembinaan.</p>
+                <h3 class="panel-title">Kurva tarik-ulur presisi dan cakupan lintas ambang peluang</h3>
+                <p class="panel-subtitle">Pilih atau fokuskan titik kurva untuk melihat rincian usaha lolos dan antrean pembinaan.</p>
               </div>
-              <span class="panel-stat-note">F1 Maks: 0,727 @ 0,35</span>
             </div>
             <div class="chart-plane" id="chart-tradeoff-overview"></div>
           </div>
@@ -481,11 +445,11 @@
           <div class="panel">
             <div class="panel-header">
               <div>
-                <h3 class="panel-title">Terjemahan operasional ke bahasa program MBG</h3>
-                <p class="panel-subtitle">Perbandingan terhadap baseline tanpa seleksi (24,2% sukses)</p>
+                <h3 class="panel-title">Ringkasan dampak seleksi per skenario</h3>
+                <p class="panel-subtitle">Dibandingkan terhadap penyaluran acak tanpa penyaringan awal.</p>
               </div>
             </div>
-            <div class="table-scroll" tabindex="0" role="region" aria-label="Tabel terjemahan operasional skenario kebijakan MBG">
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Tabel dampak operasional skenario kebijakan">
               <table class="data-table" id="table-policy-translation">
                 <thead>
                   <tr>
@@ -493,9 +457,9 @@
                     <th scope="col" class="text-right">Ambang</th>
                     <th scope="col" class="text-right">Lolos</th>
                     <th scope="col" class="text-right">Sukses</th>
-                    <th scope="col" class="text-right">Lift</th>
-                    <th scope="col" class="text-right">Recall</th>
-                    <th scope="col" class="text-right">FN Dibina</th>
+                    <th scope="col" class="text-right">Lipat</th>
+                    <th scope="col" class="text-right">Cakupan</th>
+                    <th scope="col" class="text-right">Dibina</th>
                   </tr>
                 </thead>
                 <tbody></tbody>
@@ -503,40 +467,35 @@
             </div>
 
             <div class="editorial-note teal">
-              <strong>Titik operasi rekomendasi (Mode Seimbang, t = 0,35):</strong> Dari <strong>58 UMKM</strong> yang lolos seleksi, <strong>40 (69%)</strong> diproyeksikan sukses dan <strong>77%</strong> dari seluruh UMKM layak tertangkap. Sebanyak <strong>12 UMKM layak</strong> yang terlewat (FN) diarahkan ke jalur pembinaan hingga menembus threshold BRS, bukan ditolak permanen.
+              <strong>Titik rekomendasi seimbang:</strong> Dari 58 usaha yang lolos saringan pada ambang 0,35, sebanyak 40 diproyeksikan berhasil. Dua belas usaha layak yang belum tertangkap diarahkan ke pembinaan pra-kontrak, bukan dicoret permanen.
             </div>
           </div>
         </div>
       </section>
 
-      <!-- SECTION 05: PHASE 7 — BENCHMARK LEAKAGE-FREE -->
       <section class="section-block" id="sec-phase7">
         <div class="section-header">
           <div class="section-title-group">
-            <span class="section-kicker">05 · Phase 7 · Audit Konfigurasi &amp; Kerangka Dual-Model</span>
-            <h2 class="section-title">Agregasi BRS mengungguli fitur mentah secara signifikan (Wilcoxon +0,017 PR-AUC, p = 0,002)</h2>
+            <h2>Perbandingan indeks kesiapan terhadap fitur mentah</h2>
             <p class="section-subtitle">
-              Pengujian berpasangan pada 25 fold identik membuktikan bahwa mengikat tiga pilar dengan bobot setara berfungsi sebagai regularisasi struktural pada sampel mikro (N = 215).
+              Pengujian berpasangan pada lipatan validasi identik memastikan penggabungan tiga pilar bekerja sebagai regularisasi struktural pada sampel terbatas.
             </p>
           </div>
         </div>
 
-        <div class="ruled-trio" id="config-benchmark-cards" style="margin-top:0;"></div>
+        <div class="ruled-trio" id="config-benchmark-cards"></div>
       </section>
 
-      <!-- SECTION 06: APPENDIX A & B SUMMARY -->
       <section class="section-block" id="sec-appendix">
         <div class="section-header">
           <div class="section-title-group">
-            <span class="section-kicker">06 · Appendix A &amp; B · Ketahanan Multivariat &amp; Strategi Ceruk</span>
-            <h2 class="section-title">Sinyal threshold bertahan di bawah kontrol multivariat Firth, sementara Isolation Forest mengisolasi 5 Hidden Gems</h2>
+            <h2>Ketahanan multivariat dan lima pelaku strategi ceruk</h2>
             <p class="section-subtitle">
-              Kontrol terhadap pendidikan, pengalaman, keluarga, pendampingan, dan gender (EPV = 8,7) serta deteksi 5 UMKM sukses berstrategi non-konvensional.
+              Efek ambang tetap bertahan setelah mengontrol pendidikan, pengalaman, latar keluarga, pendampingan, dan gender pemilik.
             </p>
           </div>
           <button type="button" class="btn-link" id="btn-view-full-audit">
-            <span>Buka audit lengkap Appendix A &amp; B</span>
-            <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+            <span>Buka rincian audit</span>
           </button>
         </div>
 
@@ -544,20 +503,19 @@
           <div class="panel">
             <div class="panel-header">
               <div>
-                <h3 class="panel-title">Appendix A — Regresi Multivariat Firth (Jeffreys Prior)</h3>
-                <p class="panel-subtitle">N = 215 · Events = 52 · EPV = 8,7 · Penalized LRT χ² = 84,0</p>
+                <h3 class="panel-title">Ringkasan regresi penalti Firth multivariat</h3>
+                <p class="panel-subtitle">Estimasi berhingga di bawah separasi kuasi-lengkap tanpa parameter arbitrer.</p>
               </div>
-              <span class="panel-stat-note">p = 5,0 × 10⁻²⁰</span>
             </div>
-            <div class="table-scroll" tabindex="0" role="region" aria-label="Tabel ringkasan regresi multivariat Firth Appendix A">
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Tabel ringkasan regresi multivariat Firth">
               <table class="data-table" id="table-firth-overview">
                 <thead>
                   <tr>
                     <th scope="col">Variabel</th>
-                    <th scope="col" class="text-right">Koef. (β)</th>
-                    <th scope="col" class="text-right">OR</th>
-                    <th scope="col" class="text-right">95% CI OR</th>
-                    <th scope="col" class="text-right">P-Wald</th>
+                    <th scope="col" class="text-right">Koefisien</th>
+                    <th scope="col" class="text-right">Rasio peluang</th>
+                    <th scope="col" class="text-right">Rentang kepercayaan</th>
+                    <th scope="col" class="text-right">Nilai p</th>
                   </tr>
                 </thead>
                 <tbody></tbody>
@@ -568,22 +526,21 @@
           <div class="panel">
             <div class="panel-header">
               <div>
-                <h3 class="panel-title">Appendix B — 5 Entitas “The Hidden Gems” (Isolation Forest)</h3>
-                <p class="panel-subtitle">5 anomali dari 52 UMKM sukses (contamination = 0,08) · Klik baris untuk detail</p>
+                <h3 class="panel-title">Lima usaha sukses berstrategi ceruk</h3>
+                <p class="panel-subtitle">Klik baris mana pun untuk memeriksa kompensasi strategi dan mengujinya di simulator.</p>
               </div>
-              <span class="panel-stat-note cobalt">5 / 52 sukses</span>
             </div>
-            <div class="table-scroll" tabindex="0" role="region" aria-label="Tabel 5 entitas The Hidden Gems Appendix B">
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Tabel lima entitas strategi ceruk">
               <table class="data-table" id="table-hiddengems-overview">
                 <thead>
                   <tr>
-                    <th scope="col">ID</th>
-                    <th scope="col">Persona Strategi</th>
+                    <th scope="col">Kode</th>
+                    <th scope="col">Pola strategi</th>
                     <th scope="col" class="text-right">Modal</th>
-                    <th scope="col" class="text-right">Mkt</th>
-                    <th scope="col" class="text-right">Exp</th>
-                    <th scope="col" class="text-right">Adv</th>
-                    <th scope="col" class="text-right">BRS</th>
+                    <th scope="col" class="text-right">Pasar</th>
+                    <th scope="col" class="text-right">Lama</th>
+                    <th scope="col" class="text-right">Saran</th>
+                    <th scope="col" class="text-right">Skor</th>
                   </tr>
                 </thead>
                 <tbody></tbody>
@@ -594,27 +551,21 @@
       </section>
     </div>
 
-    <!-- ====================================================================
-         VIEW 2: STAGE SHOW (9 INTERACTIVE GUIDED PIPELINE STAGES)
-         ==================================================================== -->
     <div class="view-panel" id="view-stageshow" role="tabpanel" aria-labelledby="tab-btn-stageshow" hidden="until-found">
       <div class="stageshow-shell">
         <div class="stageshow-top">
           <div>
-            <span class="section-kicker">Mode Presentasi · 9 Tahap Pipeline</span>
-            <h2 class="section-title">Dari data mentah ke lapisan keputusan seleksi vendor MBG</h2>
+            <h2>Sembilan tahap seleksi vendor MBG dari data mentah</h2>
           </div>
 
-          <div class="stage-stepper" id="stage-stepper-dots" role="tablist" aria-label="Pilih tahap presentasi"></div>
+          <div class="stage-stepper" id="stage-stepper-dots" role="tablist" aria-label="Pilih tahap alur analisis"></div>
 
           <div class="header-actions">
             <button type="button" class="btn" id="btn-stage-prev">
-              <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
               <span>Sebelumnya</span>
             </button>
             <button type="button" class="btn btn-ink" id="btn-stage-next">
               <span>Berikutnya</span>
-              <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
             </button>
           </div>
         </div>
@@ -625,11 +576,11 @@
 
         <div class="stageshow-body" id="stageshow-content-area">
           <div class="stage-narrative-pane">
-            <span class="stage-code-label" id="stage-code">TAHAP 1 / 9 · PHASE 1.1 – 1.3</span>
-            <h3 class="stage-title" id="stage-title">Judul Tahap</h3>
-            <p class="stage-headline" id="stage-headline">Headline Tahap</p>
-            <p class="stage-narrative" id="stage-narrative">Narasi lengkap tahap...</p>
-            <div class="editorial-note mono" id="stage-metric-box"></div>
+            <h3 id="stage-title">Judul tahap</h3>
+            <p class="stage-code-label" id="stage-code">Tahap analisis</p>
+            <p class="stage-headline" id="stage-headline">Ringkasan tahap</p>
+            <p class="stage-narrative" id="stage-narrative">Penjelasan tahap analisis…</p>
+            <div class="editorial-note" id="stage-metric-box"></div>
             <div class="editorial-note teal" id="stage-takeaway-box"></div>
           </div>
 
@@ -638,186 +589,155 @@
       </div>
     </div>
 
-    <!-- ====================================================================
-         VIEW 3: SIMULATOR UMKMScorer v1.0 & BAYESIAN COST CALCULATOR
-         ==================================================================== -->
     <div class="view-panel" id="view-simulator" role="tabpanel" aria-labelledby="tab-btn-simulator" hidden="until-found">
-      <section class="section-block" style="border-top:none; padding-top:0;">
+      <section class="section-block">
         <div class="section-header">
           <div class="section-title-group">
-            <span class="section-kicker">Phase 7.2 · Artefak umkm_scorer_v1.joblib</span>
-            <h2 class="section-title">Simulator skoring pendaftar UMKM &amp; rekomendasi pembinaan</h2>
+            <h2>Simulator kelayakan pendaftar dan rekomendasi pembinaan</h2>
             <p class="section-subtitle">
-              Menggunakan koefisien standar L1 Logistic Regression dan kalibrasi Platt Out-of-Fold. Ubah pilar atau geser slider untuk melihat respons probabilitas secara langsung.
+              Nyalakan pilar kesiapan atau geser profil operasional untuk membaca peluang terkalibrasi secara langsung.
             </p>
           </div>
 
           <div class="header-actions">
-            <button type="button" class="btn btn-ink" data-preset="umkm-a">UMKM A (Siap · 94,0%)</button>
-            <button type="button" class="btn" data-preset="umkm-b">UMKM B (Pemula · 0,1%)</button>
-            <button type="button" class="btn" data-preset="gem-102">Hidden Gem #102</button>
-            <button type="button" class="btn" data-preset="gem-224">Hidden Gem #224</button>
+            <button type="button" class="btn btn-ink" data-preset="umkm-a">Profil siap</button>
+            <button type="button" class="btn" data-preset="umkm-b">Profil pemula</button>
+            <button type="button" class="btn" data-preset="gem-102">Kasus #102</button>
+            <button type="button" class="btn" data-preset="gem-224">Kasus #224</button>
           </div>
         </div>
 
         <div class="simulator-grid">
-          <div class="panel">
+          <div class="panel stock-card">
             <div class="panel-header">
               <div>
-                <h3 class="panel-title">1. Tiga pilar fundamental (<span class="mono">BRS_Strict</span>)</h3>
-                <p class="panel-subtitle">Klik untuk mengaktifkan atau menonaktifkan kesiapan dasar pendaftar</p>
+                <h3 class="panel-title">Tiga pilar kesiapan dasar</h3>
+                <p class="panel-subtitle">Klik tombol untuk mengubah ketersediaan masing-masing pilar.</p>
               </div>
-              <span class="state-tag pass" id="sim-brs-badge">BRS_Strict = 3/3 (≥ 2)</span>
+              <span class="state-tag" id="sim-brs-badge">Tiga pilar aktif</span>
             </div>
 
             <div class="pilar-toggles">
               <button type="button" class="pilar-btn" id="pilar-plan" aria-pressed="true" data-pilar="Business_Plan">
-                <div class="pilar-btn-top">
-                  <span>Pilar 01</span>
-                  <span id="pilar-plan-state">Aktif (1)</span>
-                </div>
-                <div class="pilar-btn-name">Business Plan</div>
-                <div style="font-size:0.74rem; color:var(--text-muted);">Rencana operasional &amp; arus kas</div>
+                <span>Rencana usaha</span>
+                <span class="pilar-state" id="pilar-plan-state">Aktif</span>
               </button>
 
               <button type="button" class="pilar-btn" id="pilar-capital" aria-pressed="true" data-pilar="Initial_Capital">
-                <div class="pilar-btn-top">
-                  <span>Pilar 02</span>
-                  <span id="pilar-capital-state">Aktif (1)</span>
-                </div>
-                <div class="pilar-btn-name">Initial Capital</div>
-                <div style="font-size:0.74rem; color:var(--text-muted);">Kecukupan modal kerja awal</div>
+                <span>Modal awal</span>
+                <span class="pilar-state" id="pilar-capital-state">Aktif</span>
               </button>
 
               <button type="button" class="pilar-btn" id="pilar-internet" aria-pressed="true" data-pilar="Internet_Usage">
-                <div class="pilar-btn-top">
-                  <span>Pilar 03</span>
-                  <span id="pilar-internet-state">Aktif (1)</span>
-                </div>
-                <div class="pilar-btn-name">Internet Usage</div>
-                <div style="font-size:0.74rem; color:var(--text-muted);">Kanal digital &amp; pengadaan</div>
+                <span>Kanal internet</span>
+                <span class="pilar-state" id="pilar-internet-state">Aktif</span>
               </button>
             </div>
 
-            <h3 class="panel-title" style="padding-top:6px;">2. Kapabilitas operasional &amp; profil pemilik</h3>
+            <h3 class="panel-title">Kapabilitas operasional dan profil pemilik</h3>
 
-            <div class="grid-2" style="gap:16px;">
+            <div class="grid-2">
               <div class="control-group">
                 <div class="control-label-row">
-                  <label for="sim-exp">Industry Experience</label>
+                  <label for="sim-exp">Pengalaman industri</label>
                   <span class="control-val-readout" id="val-sim-exp">8 thn</span>
                 </div>
                 <input type="range" id="sim-exp" min="0" max="25" step="1" value="8" />
-                <span style="font-size:0.73rem; color:var(--text-muted);" class="mono">β = +1,2062</span>
               </div>
 
               <div class="control-group">
                 <div class="control-label-row">
-                  <label for="sim-advice">Professional Advice</label>
-                  <span class="control-val-readout" id="val-sim-advice">5 / 7</span>
+                  <label for="sim-advice">Pendampingan ahli</label>
+                  <span class="control-val-readout" id="val-sim-advice">5 dari 7</span>
                 </div>
                 <input type="range" id="sim-advice" min="1" max="7" step="1" value="5" />
-                <span style="font-size:0.73rem; color:var(--text-muted);" class="mono">β = +0,6854</span>
               </div>
 
               <div class="control-group">
                 <div class="control-label-row">
-                  <label for="sim-marketing">Marketing Effort</label>
-                  <span class="control-val-readout" id="val-sim-marketing">5 / 7</span>
+                  <label for="sim-marketing">Intensitas pemasaran</label>
+                  <span class="control-val-readout" id="val-sim-marketing">5 dari 7</span>
                 </div>
                 <input type="range" id="sim-marketing" min="1" max="7" step="1" value="5" />
-                <span style="font-size:0.73rem; color:var(--text-muted);" class="mono">β = +0,4952</span>
               </div>
 
               <div class="control-group">
                 <div class="control-label-row">
-                  <label for="sim-edu">Education Level</label>
-                  <span class="control-val-readout" id="val-sim-edu">Level 3</span>
+                  <label for="sim-edu">Tingkat pendidikan</label>
+                  <span class="control-val-readout" id="val-sim-edu">Tingkat 3</span>
                 </div>
                 <input type="range" id="sim-edu" min="1" max="4" step="1" value="3" />
-                <span style="font-size:0.73rem; color:var(--text-muted);" class="mono">β = +0,0724</span>
               </div>
             </div>
 
-            <div class="grid-3" style="gap:10px;">
+            <div class="grid-3">
               <button type="button" class="pilar-btn" id="toggle-parent" aria-pressed="true">
-                <div class="pilar-btn-top">
-                  <span>Parent Exp.</span>
-                  <span id="state-parent">Ya (1)</span>
-                </div>
-                <div style="font-size:0.72rem; color:var(--text-muted);" class="mono">β = +0,4223</div>
+                <span>Usaha keluarga</span>
+                <span class="pilar-state" id="state-parent">Ya</span>
               </button>
 
               <button type="button" class="pilar-btn" id="toggle-partner" aria-pressed="true">
-                <div class="pilar-btn-top">
-                  <span>Partnership</span>
-                  <span id="state-partner">Ya (1)</span>
-                </div>
-                <div style="font-size:0.72rem; color:var(--text-muted);" class="mono">β = −0,1249</div>
+                <span>Kemitraan</span>
+                <span class="pilar-state" id="state-partner">Ya</span>
               </button>
 
               <button type="button" class="pilar-btn" id="toggle-gender" aria-pressed="true">
-                <div class="pilar-btn-top">
-                  <span>Owner Gender</span>
-                  <span id="state-gender">1</span>
-                </div>
-                <div style="font-size:0.72rem; color:var(--ink-teal);" class="mono">β = 0,0000 (Fair)</div>
+                <span>Gender (bobot 0)</span>
+                <span class="pilar-state" id="state-gender">1</span>
               </button>
             </div>
           </div>
 
-          <div class="panel">
+          <div class="panel stock-card">
             <div class="panel-header">
               <div>
-                <h3 class="panel-title">Probabilitas sukses terkalibrasi (Platt OOF)</h3>
-                <p class="panel-subtitle" id="sim-tier-pill">Lolos semua mode kebijakan</p>
+                <h3 class="panel-title">Taksiran peluang sukses terkalibrasi</h3>
+                <p class="panel-subtitle" id="sim-tier-pill">Lolos seluruh skenario seleksi</p>
               </div>
-              <span class="panel-stat-note" id="sim-prob-lift">Lift 3,89×</span>
+              <span class="state-tag" id="sim-prob-lift">Lipat 3,89×</span>
             </div>
 
             <div class="prob-hero-row">
               <div class="prob-number num" id="sim-prob-calibrated">94,0%</div>
-              <div style="text-align:right; font-size:0.78rem; color:var(--text-muted);">
-                <div>Raw balanced: <strong class="mono" style="color:var(--text-primary);" id="sim-prob-raw">96,8%</strong></div>
-                <div>Base rate populasi: <strong class="mono">24,2%</strong></div>
+              <div class="caption">
+                Sebelum kalibrasi: <strong class="num" id="sim-prob-raw">96,8%</strong>
               </div>
             </div>
 
             <div>
               <div class="gpu-bar-track gauge-track-marked">
-                <div class="gpu-bar-fill" id="sim-prob-bar" style="transform:scaleX(0.94);"></div>
-                <span class="gauge-tick" style="left:25%;" title="Ambang Inklusif (25%)"></span>
-                <span class="gauge-tick gauge-tick-rec" style="left:35%;" title="Ambang Seimbang (35%)"></span>
-                <span class="gauge-tick" style="left:60%;" title="Ambang Ketat (60%)"></span>
+                <div class="gpu-bar-fill" id="sim-prob-bar"></div>
+                <span class="gauge-tick" style="left:25%;" title="Ambang inklusif"></span>
+                <span class="gauge-tick gauge-tick-rec" style="left:35%;" title="Ambang seimbang"></span>
+                <span class="gauge-tick" style="left:60%;" title="Ambang ketat"></span>
               </div>
-              <div style="display:flex; justify-content:space-between; font-size:0.71rem; color:var(--text-muted); margin-top:6px;" class="mono">
-                <span>0%</span>
-                <span>Inklusif 25%</span>
-                <span>Seimbang 35%</span>
-                <span>Ketat 60%</span>
-                <span>100%</span>
+              <div class="gauge-scale-row">
+                <span class="gauge-mark gauge-mark-start">0%</span>
+                <span class="gauge-mark gauge-mark-25">25%</span>
+                <span class="gauge-mark gauge-mark-35">Seimbang 35%</span>
+                <span class="gauge-mark gauge-mark-60">Ketat 60%</span>
+                <span class="gauge-mark gauge-mark-end">100%</span>
               </div>
             </div>
 
             <div class="scenario-verdict-grid" id="sim-verdict-grid">
               <div class="verdict-box passed" id="verdict-inklusif">
-                <div class="verdict-label">Inklusif ≥ 0,25</div>
-                <div class="verdict-status" id="verdict-inklusif-status">LOLOS</div>
+                <div class="verdict-label">Mode inklusif</div>
+                <div class="verdict-status" id="verdict-inklusif-status">Lolos</div>
               </div>
               <div class="verdict-box passed" id="verdict-seimbang">
-                <div class="verdict-label">Seimbang ≥ 0,35</div>
-                <div class="verdict-status" id="verdict-seimbang-status">LOLOS</div>
+                <div class="verdict-label">Mode seimbang</div>
+                <div class="verdict-status" id="verdict-seimbang-status">Lolos</div>
               </div>
               <div class="verdict-box passed" id="verdict-ketat">
-                <div class="verdict-label">Ketat ≥ 0,60</div>
-                <div class="verdict-status" id="verdict-ketat-status">LOLOS</div>
+                <div class="verdict-label">Mode ketat</div>
+                <div class="verdict-status" id="verdict-ketat-status">Lolos</div>
               </div>
             </div>
 
-            <!-- RECIPE: Native <details> Accordion with ::details-content & interpolate-size -->
             <details class="accordion-shell" id="sim-breakdown-accordion">
               <summary class="accordion-trigger" id="btn-toggle-breakdown">
-                <span>Bedah kontribusi log-odds L1 per fitur</span>
+                <span>Rincian kontribusi log-odds per fitur</span>
                 <svg class="ui-icon accordion-chevron" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
               </summary>
               <div class="accordion-inner" id="sim-breakdown-list"></div>
@@ -828,24 +748,22 @@
         </div>
       </section>
 
-      <!-- BAYESIAN THRESHOLD SWEEP & COST RATIO CALCULATOR -->
       <section class="section-block" id="sec-cost-calculator">
         <div class="section-header">
           <div class="section-title-group">
-            <span class="section-kicker">Phase 6.3 · Kerangka Biaya Bayesian</span>
-            <h2 class="section-title">Optimasi ambang berdasarkan rasio biaya kesalahan (Cost_FP : Cost_FN)</h2>
+            <h2>Penentuan ambang berdasarkan bobot risiko kesalahan</h2>
             <p class="section-subtitle">
-              Ubah bobot kerugian mendanai vendor yang gagal (<span class="mono">Cost_FP</span>) terhadap kerugian melewatkan UMKM yang layak (<span class="mono">Cost_FN</span>) untuk melihat pergeseran titik biaya minimum.
+              Sesuaikan bobot risiko meloloskan vendor yang gagal dibanding risiko melewatkan usaha yang sebenarnya siap.
             </p>
           </div>
         </div>
 
         <div class="grid-asymmetric">
-          <div class="panel">
-            <div class="grid-3" style="gap:16px;">
+          <div class="panel stock-card">
+            <div class="grid-3">
               <div class="control-group">
                 <div class="control-label-row">
-                  <label for="sweep-threshold-slider">Ambang (t)</label>
+                  <label for="sweep-threshold-slider">Ambang uji</label>
                   <span class="control-val-readout" id="val-sweep-threshold">0,35</span>
                 </div>
                 <input type="range" id="sweep-threshold-slider" min="0.05" max="0.90" step="0.05" value="0.35" />
@@ -853,7 +771,7 @@
 
               <div class="control-group">
                 <div class="control-label-row">
-                  <label for="cost-fp-slider">Cost FP (Gagal)</label>
+                  <label for="cost-fp-slider">Bobot salah lolos</label>
                   <span class="control-val-readout" id="val-cost-fp">1,0</span>
                 </div>
                 <input type="range" id="cost-fp-slider" min="0.5" max="5.0" step="0.5" value="1.0" />
@@ -861,7 +779,7 @@
 
               <div class="control-group">
                 <div class="control-label-row">
-                  <label for="cost-fn-slider">Cost FN (Terlewat)</label>
+                  <label for="cost-fn-slider">Bobot salah tolak</label>
                   <span class="control-val-readout" id="val-cost-fn">1,0</span>
                 </div>
                 <input type="range" id="cost-fn-slider" min="0.5" max="5.0" step="0.5" value="1.0" />
@@ -870,19 +788,19 @@
 
             <div class="editorial-note" id="bayes-optimal-readout"></div>
 
-            <div class="table-scroll scroller-vertical" tabindex="0" role="region" aria-label="Tabel lengkap 18 titik ambang seleksi" style="max-height:360px;">
+            <div class="table-scroll scroller-vertical" tabindex="0" role="region" aria-label="Tabel evaluasi delapan belas titik ambang">
               <table class="data-table" id="table-full-sweep">
                 <thead>
                   <tr>
                     <th scope="col">Ambang</th>
                     <th scope="col" class="text-right">Lolos</th>
-                    <th scope="col" class="text-right">TP</th>
-                    <th scope="col" class="text-right">FP</th>
-                    <th scope="col" class="text-right">FN</th>
-                    <th scope="col" class="text-right">Prec.</th>
-                    <th scope="col" class="text-right">Recall</th>
-                    <th scope="col" class="text-right">F1</th>
-                    <th scope="col" class="text-right">Exp. Cost</th>
+                    <th scope="col" class="text-right">Benar lolos</th>
+                    <th scope="col" class="text-right">Salah lolos</th>
+                    <th scope="col" class="text-right">Dibina</th>
+                    <th scope="col" class="text-right">Presisi</th>
+                    <th scope="col" class="text-right">Cakupan</th>
+                    <th scope="col" class="text-right">Skor F1</th>
+                    <th scope="col" class="text-right">Ekspektasi biaya</th>
                   </tr>
                 </thead>
                 <tbody></tbody>
@@ -890,22 +808,18 @@
             </div>
           </div>
 
-          <div class="panel" id="confusion-matrix-card"></div>
+          <div class="panel stock-card" id="confusion-matrix-card"></div>
         </div>
       </section>
     </div>
 
-    <!-- ====================================================================
-         VIEW 4: AUDIT METODOLOGI, FIRTH (APPENDIX A) & HIDDEN GEMS (APPENDIX B)
-         ==================================================================== -->
     <div class="view-panel" id="view-audit" role="tabpanel" aria-labelledby="tab-btn-audit" hidden="until-found">
-      <section class="section-block" style="border-top:none; padding-top:0;">
+      <section class="section-block">
         <div class="section-header">
           <div class="section-title-group">
-            <span class="section-kicker">Appendix A · Uji Ketahanan Multivariat</span>
-            <h2 class="section-title">Regresi Firth Penalized-Likelihood &amp; G-Computation mengonfirmasi selisih risiko +46,8 pp</h2>
+            <h2>Regresi penalti Firth dan selisih risiko terstandarisasi</h2>
             <p class="section-subtitle">
-              Penalti Jeffreys-prior menghasilkan estimasi finite di bawah quasi-complete separation tanpa hyperparameter arbitrer, setelah mengontrol 5 perancu teoretis (EPV = 8,7).
+              Penalti prior Jeffreys mengatasi bias sampel kecil saat separasi kuasi-lengkap terjadi pada kelompok di bawah ambang.
             </p>
           </div>
         </div>
@@ -914,23 +828,22 @@
           <div class="panel">
             <div class="panel-header">
               <div>
-                <h3 class="panel-title">Parameter regresi Firth multivariat (Newton-Raphson)</h3>
-                <p class="panel-subtitle">Penalized LRT BRS_Threshold: χ² = 84,0 · p = 5,0 × 10⁻²⁰</p>
+                <h3 class="panel-title">Parameter lengkap regresi multivariat Firth</h3>
+                <p class="panel-subtitle">Estimasi simultan setelah mengontrol lima variabel perancu pemilik dan usaha.</p>
               </div>
-              <span class="panel-stat-note">EPV = 8,7</span>
             </div>
 
-            <div class="table-scroll" tabindex="0" role="region" aria-label="Tabel parameter lengkap regresi Firth multivariat">
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Tabel parameter lengkap regresi Firth">
               <table class="data-table" id="table-firth-full">
                 <thead>
                   <tr>
                     <th scope="col">Parameter</th>
-                    <th scope="col" class="text-right">Koef. (β)</th>
-                    <th scope="col" class="text-right">SE</th>
-                    <th scope="col" class="text-right">OR</th>
-                    <th scope="col" class="text-right">CI 2,5%</th>
-                    <th scope="col" class="text-right">CI 97,5%</th>
-                    <th scope="col" class="text-right">P-Wald</th>
+                    <th scope="col" class="text-right">Koefisien</th>
+                    <th scope="col" class="text-right">Galat baku</th>
+                    <th scope="col" class="text-right">Rasio peluang</th>
+                    <th scope="col" class="text-right">Batas bawah</th>
+                    <th scope="col" class="text-right">Batas atas</th>
+                    <th scope="col" class="text-right">Nilai p</th>
                   </tr>
                 </thead>
                 <tbody></tbody>
@@ -941,51 +854,48 @@
           <div class="panel">
             <div class="panel-header">
               <div>
-                <h3 class="panel-title">G-Computation Standardized Risk Difference</h3>
-                <p class="panel-subtitle">1.000 iterasi bootstrap · 95% CI [38,3%; 56,8%]</p>
+                <h3 class="panel-title">Perbandingan peluang marginal terstandarisasi</h3>
+                <p class="panel-subtitle">Simulasi kontrafaktual seluruh populasi di bawah dan di atas dua pilar kesiapan.</p>
               </div>
             </div>
 
             <div class="gpu-bar-list">
               <div class="gpu-bar-row">
-                <span class="gpu-bar-label">BRS_Strict &lt; 2</span>
+                <span class="gpu-bar-label">Di bawah dua pilar</span>
                 <div class="gpu-bar-track">
-                  <div class="gpu-bar-fill rust" data-scale="0.03" style="transform:scaleX(0.03);"></div>
+                  <div class="gpu-bar-fill muted" data-scale="0.03"></div>
                 </div>
                 <span class="gpu-bar-val">1,5%</span>
               </div>
               <div class="gpu-bar-row">
-                <span class="gpu-bar-label">BRS_Strict ≥ 2</span>
+                <span class="gpu-bar-label">Dua pilar atau lebih</span>
                 <div class="gpu-bar-track">
-                  <div class="gpu-bar-fill" data-scale="0.483" style="transform:scaleX(0.483);"></div>
+                  <div class="gpu-bar-fill" data-scale="0.483"></div>
                 </div>
                 <span class="gpu-bar-val">48,3%</span>
               </div>
               <div class="gpu-bar-row">
-                <span class="gpu-bar-label">Risk Difference</span>
+                <span class="gpu-bar-label">Selisih bersih</span>
                 <div class="gpu-bar-track">
-                  <div class="gpu-bar-fill cobalt" data-scale="0.468" style="transform:scaleX(0.468);"></div>
+                  <div class="gpu-bar-fill soft" data-scale="0.468"></div>
                 </div>
                 <span class="gpu-bar-val">+46,8 pp</span>
               </div>
             </div>
 
             <div class="editorial-note">
-              <strong>Mengapa Firth + G-Computation, bukan L2 Odds Ratio?</strong><br />
-              Pada regularisasi L2, Odds Ratio berubah mengikuti pilihan <span class="mono">C</span>. Penalti Firth bebas hyperparameter, dan karena hanya 1 dari 103 UMKM di bawah ambang yang sukses, <strong>Adjusted Risk Difference (+46,8 poin persen)</strong> adalah metrik yang terikat di <span class="mono">[-1, 1]</span> dan paling jujur dikomunikasikan ke pembuat kebijakan.
+              <strong>Keunggulan selisih risiko marginal:</strong> Berbeda dari rasio peluang regularisasi yang bergantung pada pilihan konstanta penalti, selisih risiko terikat pada skala persentase yang langsung dapat diterjemahkan ke proyeksi kohort program.
             </div>
           </div>
         </div>
       </section>
 
-      <!-- Appendix B: Hidden Gems -->
       <section class="section-block">
         <div class="section-header">
           <div class="section-title-group">
-            <span class="section-kicker">Appendix B · Isolation Forest (contamination = 0,08)</span>
-            <h2 class="section-title">Lima pelaku UMKM sukses berstrategi non-konvensional (“The Hidden Gems”)</h2>
+            <h2>Lima pelaku usaha sukses berstrategi non-konvensional</h2>
             <p class="section-subtitle">
-              Diisolasi dari 52 populasi sukses setelah transformasi logaritmik <span class="mono">ln(Industry_Experience + 1)</span>. Klik kartu mana pun untuk membuka panel inspeksi dan memuatnya ke simulator.
+              Diisolasi dari populasi usaha sukses untuk mempelajari bagaimana pendampingan ahli dan pemasaran menutup keterbatasan awal. Klik kartu untuk membuka rincian.
             </p>
           </div>
         </div>
@@ -993,23 +903,22 @@
         <div class="grid-3" id="hidden-gems-cards"></div>
       </section>
 
-      <!-- Roadmap & Limitations -->
       <section class="section-block">
         <div class="grid-2">
           <div class="panel">
             <div class="panel-header">
               <div>
-                <h3 class="panel-title">Peta alur metodologi 8 fase</h3>
-                <p class="panel-subtitle">Ringkasan keluaran setiap tahap di dsc-larper-jofan.ipynb</p>
+                <h3 class="panel-title">Ringkasan tahapan metodologi</h3>
+                <p class="panel-subtitle">Urutan kerja dari pembersihan data hingga pembungkusan artefak model.</p>
               </div>
             </div>
-            <div class="table-scroll" tabindex="0" role="region" aria-label="Tabel peta alur metodologi 8 fase">
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Tabel ringkasan tahapan metodologi">
               <table class="data-table" id="table-roadmap">
                 <thead>
                   <tr>
-                    <th scope="col">Fase</th>
+                    <th scope="col">Tahap</th>
                     <th scope="col">Metodologi</th>
-                    <th scope="col">Keluaran Kunci</th>
+                    <th scope="col">Hasil utama</th>
                   </tr>
                 </thead>
                 <tbody></tbody>
@@ -1020,22 +929,22 @@
           <div class="panel">
             <div class="panel-header">
               <div>
-                <h3 class="panel-title">Batas klaim &amp; agenda validasi prospektif</h3>
-                <p class="panel-subtitle">Catatan transparansi sebelum deployment pada anggaran publik</p>
+                <h3 class="panel-title">Batas klaim dan prasyarat pemakaian lapangan</h3>
+                <p class="panel-subtitle">Empat rambu tata kelola sebelum model dipakai pada penyaluran anggaran publik.</p>
               </div>
             </div>
 
             <div class="editorial-note">
-              <strong>1. Audit sisa optimisme EDA.</strong> Eliminasi <span class="mono">Age</span> dan agregasi <span class="mono">BRS_Strict</span> telah diuji ulang di Phase 7.1 (Konfigurasi B), di mana L1 di dalam tiap fold secara independen menolkan <span class="mono">Age</span> dan <span class="mono">Owner_Gender</span>.
+              <strong>Verifikasi seleksi fitur di dalam lipatan.</strong> Penghapusan usia pemilik dan penggabungan tiga pilar telah diuji ulang pada fitur mentah, di mana penalti L1 secara konsisten menolkan usia dan gender pemilik.
             </div>
             <div class="editorial-note">
-              <strong>2. Validitas eksternal domain MBG.</strong> Dataset publik belum memuat variabel spesifik rantai pasok pangan (kapasitas dapur, sertifikasi higienitas, lokasi distribusi).
+              <strong>Variabel teknis rantai pasok pangan.</strong> Data ini belum mencakup kapasitas produksi dapur, sertifikasi higienitas, maupun jarak pengantaran yang wajib diverifikasi di lapangan.
             </div>
             <div class="editorial-note">
-              <strong>3. Asosiasi robust, bukan kausalitas mutlak.</strong> Data bersifat cross-sectional observasional; guncangan makroekonomi berada di luar cakupan fitur internal.
+              <strong>Asosiasi teruji, bukan kausalitas mutlak.</strong> Desain observasional potong-lintang tidak menangkap guncangan harga bahan baku atau faktor makroekonomi di luar kendali pelaku usaha.
             </div>
             <div class="editorial-note">
-              <strong>4. Validasi prospektif ambang 0,35.</strong> Wajib diuji pada kohort pendaftar MBG baru dan dimonitor terhadap <em>calibration drift</em> tiap siklus program.
+              <strong>Kalibrasi berkala pada kohort baru.</strong> Ambang peluang wajib dipantau ulang pada pendaftar program MBG aktual agar tetap selaras dengan tingkat keberhasilan lapangan.
             </div>
           </div>
         </div>
@@ -1043,74 +952,66 @@
     </div>
   </main>
 
-  <!-- PUBLICATION FOOTER -->
   <footer class="editorial-footer">
     <div class="footer-col">
       <p class="footer-quote">
-        “Kebijakan UMKM yang efektif bukan soal berapa banyak bantuan disalurkan, melainkan kapan — dan data ini menunjukkan momen itu adalah ketika kesiapan fundamental menembus ambang kritisnya.”
+        “Kebijakan UMKM yang efektif bukan soal seberapa besar bantuan dikucurkan, melainkan ketepatan waktu saat kesiapan dasar usaha telah melampaui ambang kritisnya.”
       </p>
       <p>
-        Sumber: <span class="mono">dsc-larper-jofan.ipynb</span> · Dataset kompetisi publik (<span class="mono">umkm_success.csv</span>, N = 250 → 215 pasca-pembersihan biologis) · Tim Larper, Universitas Klabat (Jofan Moses Kalengkongan).
+        Sumber analisis: buku kerja dsc-larper-jofan.ipynb pada data kompetisi publik UMKM oleh Jofan Moses Kalengkongan, Tim Larper, Universitas Klabat.
       </p>
     </div>
     <div class="header-actions">
-      <button type="button" class="btn" id="btn-footer-modelcard">Model Card v1.0</button>
-      <button type="button" class="btn" id="btn-footer-export">Unduh Ringkasan JSON</button>
+      <button type="button" class="btn" id="btn-footer-modelcard">Spesifikasi model</button>
+      <button type="button" class="btn" id="btn-footer-export">Unduh ringkasan JSON</button>
     </div>
   </footer>
 
-  <!-- NATIVE MODAL DIALOG: MODEL CARD v1.0 (dialog + light-dismiss-a-dialog + animate-to-from-top-layer) -->
   <dialog class="modal-dialog" id="modelcard-modal" closedby="any" aria-labelledby="modal-title-modelcard">
     <div class="modal-card">
-      <div class="panel-header" style="margin-bottom:16px;">
+      <div class="panel-header">
         <div>
-          <span class="section-kicker">Tata Kelola Model</span>
-          <h3 class="section-title" id="modal-title-modelcard" style="font-size:1.35rem;">Model Card — UMKM Success Scorer v1.0</h3>
+          <h3 id="modal-title-modelcard">Spesifikasi model UMKM Success Scorer</h3>
+          <p class="caption">Dokumentasi tata kelola, cakupan input, dan batasan pemakaian artefak.</p>
         </div>
         <div class="header-actions">
           <button type="button" class="btn btn-ink" id="btn-copy-modelcard">Salin JSON</button>
-          <button type="button" class="btn" id="btn-close-modelcard" aria-label="Tutup modal" autofocus>
-            <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          <button type="button" class="btn" id="btn-close-modelcard" aria-label="Tutup jendela spesifikasi" autofocus>
             <span>Tutup</span>
           </button>
         </div>
       </div>
-      <div id="modelcard-modal-body" style="display:flex; flex-direction:column; gap:12px;"></div>
+      <div id="modelcard-modal-body" class="drawer-body-content"></div>
     </div>
   </dialog>
 
-  <!-- NATIVE TOP-LAYER DRAWER DIALOG: HIDDEN GEM INSPECTOR (420ms --ease-drawer + Drag to Dismiss) -->
   <dialog class="drawer-dialog" id="gem-drawer-backdrop" closedby="any" aria-labelledby="drawer-title-gem">
     <aside class="drawer-sheet" id="gem-drawer-sheet">
       <div class="drawer-handle-area" id="gem-drawer-drag-handle" title="Tarik untuk menutup">
         <span class="drawer-handle-bar" aria-hidden="true"></span>
       </div>
-      <div class="panel-header" style="margin-bottom:14px;">
+      <div class="panel-header">
         <div>
-          <span class="section-kicker" id="drawer-gem-badge">Appendix B · Isolation Forest</span>
-          <h3 class="section-title" id="drawer-title-gem" style="font-size:1.3rem;">Profil Strategi Hidden Gem</h3>
+          <h3 id="drawer-title-gem">Profil strategi pelaku usaha</h3>
+          <p class="caption" id="drawer-gem-badge">Deteksi anomali populasi sukses</p>
         </div>
-        <button type="button" class="btn" id="btn-close-gem-drawer" aria-label="Tutup panel detail" autofocus>
-          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        <button type="button" class="btn" id="btn-close-gem-drawer" aria-label="Tutup panel rincian" autofocus>
           <span>Tutup</span>
         </button>
       </div>
       <div id="gem-drawer-body" class="drawer-body-content"></div>
       <div class="drawer-footer">
-        <button type="button" class="btn btn-teal" id="btn-drawer-load-sim" style="width:100%;">
-          <span>Muat Profil Ini ke Simulator UMKMScorer</span>
-          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+        <button type="button" class="btn btn-ink" id="btn-drawer-load-sim">
+          <span>Muat ke simulator</span>
         </button>
       </div>
     </aside>
   </dialog>
 
-  <!-- GPU-COMPOSITED TOOLTIP (RECIPES.md: 125ms --ease-out, scale(0.97), [data-instant]) -->
   <div class="chart-tooltip-pos" id="chart-tooltip-pos" aria-hidden="true">
     <div class="chart-tooltip" id="chart-tooltip" data-hidden="true" role="tooltip"></div>
   </div>
 
-  <!-- TOAST REGION (RECIPES.md: 400ms ease, @starting-style + [data-mounted]) -->
   <div class="toast-region" id="toast-region" aria-live="polite"></div>
 
   <script src="data.js" defer></script>

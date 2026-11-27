@@ -1,3 +1,4 @@
-# Local agent skills & lockfile (keep local only)
+# Local agent skills & Hallmark working captures (keep local only)
 .agents/
 skills-lock.json
+.hallmark/
